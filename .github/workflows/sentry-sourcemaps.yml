@@ -1,6 +1,8 @@
 name: Sentry source maps
 
 on:
+  pull_request:
+    branches: [Develop]
   push:
     branches: [Develop, main]
   workflow_dispatch:
@@ -13,8 +15,62 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate-build-modes:
+    name: Validate production and private source-map builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build normal production assets
+        run: npm run build
+        env:
+          VITE_API_URL: https://employment-management-system-49la.onrender.com
+
+      - name: Ensure production assets do not contain source maps
+        shell: bash
+        run: |
+          if find dist -type f -name '*.map' -print -quit | grep -q .; then
+            echo "::error::Normal production build must not publish source maps."
+            exit 1
+          fi
+
+      - name: Build hidden source maps for Sentry
+        run: npm run build
+        env:
+          SENTRY_UPLOAD_SOURCEMAPS: 'true'
+          VITE_APP_RELEASE: ${{ github.sha }}
+          VITE_API_URL: https://employment-management-system-49la.onrender.com
+
+      - name: Verify hidden maps and release metadata
+        shell: bash
+        run: |
+          if ! find dist -type f -name '*.map' -print -quit | grep -q .; then
+            echo "::error::Sentry upload build did not generate source maps."
+            exit 1
+          fi
+          if grep -R --include='*.js' -n 'sourceMappingURL=' dist; then
+            echo "::error::Hidden source maps must not add public sourceMappingURL references."
+            exit 1
+          fi
+          if ! grep -R --include='*.js' -q "$GITHUB_SHA" dist; then
+            echo "::error::The Git commit SHA was not embedded as the Sentry release."
+            exit 1
+          fi
+
   upload:
-    name: Build and upload private source maps
+    name: Upload private source maps to Sentry
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
