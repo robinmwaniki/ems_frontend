@@ -13,16 +13,12 @@ export default function AuthSessionGate({ children }: Props) {
     const setAuth = useAuthStore((state) => state.setAuth)
     const clearAuth = useAuthStore((state) => state.clearAuth)
     const [attempt, setAttempt] = useState(0)
-    const [restoreError, setRestoreError] = useState(false)
+    const [restoreError, setRestoreError] = useState<{ token: string; attempt: number } | null>(null)
 
     useEffect(() => {
-        if (!token || user) {
-            setRestoreError(false)
-            return
-        }
+        if (!token || user) return
 
         let active = true
-        setRestoreError(false)
 
         authApi.me()
             .then((me) => {
@@ -34,7 +30,7 @@ export default function AuthSessionGate({ children }: Props) {
                     clearAuth()
                     return
                 }
-                setRestoreError(true)
+                setRestoreError({ token, attempt })
             })
 
         return () => {
@@ -42,8 +38,13 @@ export default function AuthSessionGate({ children }: Props) {
         }
     }, [token, user, setAuth, clearAuth, attempt])
 
+    const hasRestoreError =
+        token !== null &&
+        restoreError?.token === token &&
+        restoreError.attempt === attempt
+
     if (token && !user) {
-        if (restoreError) {
+        if (hasRestoreError) {
             return (
                 <main role="alert" style={{ minHeight: '50vh', display: 'grid', placeContent: 'center', gap: 12, textAlign: 'center', padding: 24 }}>
                     <h1>Unable to restore your session</h1>
