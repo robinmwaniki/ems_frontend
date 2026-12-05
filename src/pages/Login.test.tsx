@@ -27,7 +27,10 @@ describe('LoginPage demo entry point', () => {
             import('@/test/fixtures'),
         ])
         const employee = makeUser('ROLE_EMPLOYEE')
-        vi.mocked(authApi.demoLogin).mockResolvedValue({ accessToken: 'demo-token' })
+        vi.mocked(authApi.demoLogin).mockResolvedValue({
+            accessToken: 'demo-token',
+            tokenType: 'Bearer',
+        })
         vi.mocked(authApi.me).mockResolvedValue(employee)
         useAuthStore.setState({ token: null, user: null })
 
