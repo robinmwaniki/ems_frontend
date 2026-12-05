@@ -50,6 +50,7 @@ jobs:
         env:
           SENTRY_UPLOAD_SOURCEMAPS: 'true'
           VITE_APP_RELEASE: ${{ github.sha }}
+          VITE_SENTRY_DSN: https://public@example.ingest.sentry.io/1
           VITE_API_URL: https://employment-management-system-49la.onrender.com
 
       - name: Verify hidden maps and release metadata
@@ -81,12 +82,13 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
         run: |
-          if [[ -n "$SENTRY_AUTH_TOKEN" && -n "$SENTRY_ORG" && -n "$SENTRY_PROJECT" ]]; then
+          if [[ -n "$SENTRY_AUTH_TOKEN" && -n "$SENTRY_ORG" && -n "$SENTRY_PROJECT" && -n "$VITE_SENTRY_DSN" ]]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Sentry source-map upload skipped. Configure SENTRY_AUTH_TOKEN, SENTRY_ORG, and SENTRY_PROJECT to enable it."
+            echo "::notice::Sentry source-map upload skipped. Configure SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT, and VITE_SENTRY_DSN to enable it."
           fi
 
       - name: Check out source
@@ -110,6 +112,7 @@ jobs:
         env:
           SENTRY_UPLOAD_SOURCEMAPS: 'true'
           VITE_APP_RELEASE: ${{ github.sha }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_API_URL: https://employment-management-system-49la.onrender.com
 
       - name: Install Sentry CLI
