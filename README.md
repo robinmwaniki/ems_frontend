@@ -183,7 +183,7 @@ Configure these non-secret Vite values in the deployment environment:
 
 ~~~dotenv
 VITE_SENTRY_DSN=https://public-key@example.ingest.sentry.io/project-id
-VITE_APP_RELEASE=optional-local-release-id
+VITE_SENTRY_ENVIRONMENT=production
 ~~~
 
 The DSN is a public ingestion identifier, not an authentication secret. Never put a Sentry auth token, API token, or other private credential in a `VITE_` variable.
@@ -199,21 +199,22 @@ The DSN is a public ingestion identifier, not an authentication secret. Never pu
 
 ### Source maps
 
-The `.github/workflows/sentry-sourcemaps.yml` workflow builds the same commit with hidden source maps, injects Sentry debug IDs, and uploads the maps to the configured Sentry project. Hidden maps are generated only in this upload job; the normal Render build does not emit or publish source-map files.
+The `.github/workflows/sentry-sourcemaps.yml` workflow validates both build modes on pull requests. It creates hidden source maps in a separate build, injects Sentry debug IDs, and uploads them to the configured Sentry project after pushes to `Develop` or `main`. Hidden maps are generated only in this upload job; the normal Render build does not emit or publish source-map files.
 
 Add these GitHub Actions secrets to enable uploads:
 
 - `SENTRY_AUTH_TOKEN`: Sentry token with the required CI/source-map upload scope.
 - `SENTRY_ORG`: Sentry organization slug.
 - `SENTRY_PROJECT`: Sentry frontend project slug.
+- `VITE_SENTRY_DSN`: the public DSN for the same Sentry project used by the frontend.
 
-If any of these values is absent, the workflow skips the upload with a notice; normal CI and deployment remain unaffected. The auth token is used only by GitHub Actions and is never exposed to the browser bundle.
+If any of these values is absent, the upload job skips with a notice; normal CI and deployment remain unaffected. The auth token is used only by GitHub Actions and is never exposed to the browser bundle. The DSN is a public ingestion identifier, but is stored as an Actions secret so the validation and upload builds use the configured project.
 
 The Sentry release identifier is the Git commit SHA. Vite reads Render's `RENDER_GIT_COMMIT` during the Render build, and the upload workflow uses `github.sha`, so both builds associate events and source maps with the same commit release.
 
 ### Verification
 
-After adding the three secrets, trigger a non-production deployment and verify that the workflow uploads source maps for the same commit as the deployment. Then use a controlled error in a test Sentry project and confirm the event is received with no user data, request payloads, tokens, or breadcrumbs.
+After adding the four secrets, verify that the workflow uploads source maps for the same commit as the Render deployment. Then use a controlled error in a test Sentry project and confirm the event is received with no user data, request payloads, tokens, or breadcrumbs.
 
 ## Branch and release workflow
 
@@ -233,7 +234,7 @@ The active frontend hosting service is a Render static site. It currently builds
 Configure these non-secret build environment values in the Render dashboard:
 
 - `VITE_API_URL`: the currently approved EMS backend API origin.
-- `VITE_SENTRY_DSN`: optional public DSN for the dedicated Sentry project.
+- `VITE_SENTRY_DSN`: public DSN for the dedicated Sentry project.
 - `VITE_SENTRY_ENVIRONMENT`: optional environment label.
 
 Do not set `VITE_DEMO_MODE=true` on the normal production frontend. The isolated demo must use a separately configured frontend service and its own demo API origin. Keep private Sentry source-map upload credentials in GitHub Actions secrets only; never expose them through `VITE_` variables.
