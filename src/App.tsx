@@ -1,5 +1,4 @@
 import { Routes,Route,Navigate } from 'react-router-dom'
-import { useAuthStore } from '@/store/auth'
 import DemoExperience from '@/components/DemoExperience'
 import AuthSessionGate from '@/components/AuthSessionGate'
 import LoginPage from '@/pages/Login'
@@ -30,7 +29,6 @@ import MyPerformancePage from '@/pages/employee/Performance'
 import ChangePasswordPage from '@/pages/employee/ChangePassword'
 
 export default function App(){
- const clearAuth=useAuthStore((state)=>state.clearAuth)
  return <AuthSessionGate>
  <DemoExperience />
  <Routes>
