@@ -41,9 +41,9 @@ describe('LoginPage demo entry point', () => {
         )
 
         expect(screen.getByRole('heading', { name: 'Explore the demo' })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /Administrator/ })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /HR Manager/ })).toBeInTheDocument()
-        const employeeOption = screen.getByRole('button', { name: /Employee/ })
+        expect(screen.getByRole('button', { name: /^Administrator/ })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /^HR Manager/ })).toBeInTheDocument()
+        const employeeOption = screen.getByRole('button', { name: /^Employee Personal dashboard/ })
         expect(employeeOption).toBeInTheDocument()
 
         fireEvent.click(employeeOption)
