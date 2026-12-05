@@ -1,8 +1,7 @@
-import { useEffect } from 'react'
 import { Routes,Route,Navigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
-import { authApi } from '@/api/auth'
 import DemoExperience from '@/components/DemoExperience'
+import AuthSessionGate from '@/components/AuthSessionGate'
 import LoginPage from '@/pages/Login'
 import StaffLayout from '@/layouts/StaffLayout'
 import EmployeeLayout from '@/layouts/EmployeeLayout'
@@ -31,9 +30,8 @@ import MyPerformancePage from '@/pages/employee/Performance'
 import ChangePasswordPage from '@/pages/employee/ChangePassword'
 
 export default function App(){
- const {token,setAuth,user}=useAuthStore()
- useEffect(()=>{if(token&&!user)authApi.me().then(me=>setAuth(token,me)).catch(()=>{})},[token,user,setAuth])
- return <>
+ const clearAuth=useAuthStore((state)=>state.clearAuth)
+ return <AuthSessionGate>
  <DemoExperience />
  <Routes>
  <Route path="/login" element={<LoginPage/>}/>
@@ -52,5 +50,5 @@ export default function App(){
  </Route>
  <Route path="/" element={<Navigate to="/login" replace/>}/><Route path="*" element={<Navigate to="/login" replace/>}/>
  </Routes>
- </>
+ </AuthSessionGate>
 }
