@@ -3,12 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { authApi } from '@/api/auth'
 import { useAuthStore } from '@/store/auth'
 import Button from '@/components/Button'
+import ThemeToggle from '@/components/ThemeToggle'
 import styles from './Login.module.css'
-
-interface LoginLocationState {
-    from?: { pathname?: string }
-}
-
+interface LoginLocationState { from?: { pathname?: string } }
 export default function LoginPage() {
     const navigate = useNavigate()
     const location = useLocation()
@@ -18,39 +15,27 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-
     const locationState = location.state as LoginLocationState | null
     const from = locationState?.from?.pathname
-
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         if (loading) return
-
         setError('')
         setLoading(true)
-
         try {
             const { accessToken } = await authApi.login(username.trim(), password)
             sessionStorage.setItem('token', accessToken)
             const me = await authApi.me()
             setAuth(accessToken, me)
-
-            if (from && from !== '/login') {
-                navigate(from, { replace: true })
-            } else if (me.role === 'ROLE_ADMIN' || me.role === 'ROLE_HR_MANAGER') {
-                navigate('/dashboard', { replace: true })
-            } else {
-                navigate('/employee/dashboard', { replace: true })
-            }
+            if (from && from !== '/login') navigate(from, { replace: true })
+            else if (me.role === 'ROLE_ADMIN' || me.role === 'ROLE_HR_MANAGER') navigate('/dashboard', { replace: true })
+            else navigate('/employee/dashboard', { replace: true })
         } catch (err) {
             console.error('Login failed:', err)
             clearAuth()
             setError('Unable to sign in. Please check your username and password.')
-        } finally {
-            setLoading(false)
-        }
+        } finally { setLoading(false) }
     }
-
     return (
         <main className={styles.page}>
             <section className={styles.story} aria-label="Employee management platform">
@@ -65,6 +50,7 @@ export default function LoginPage() {
                 </ul>
             </section>
             <section className={styles.formSide}>
+                <div className={styles.themeBar}><ThemeToggle /></div>
                 <div className={styles.formCard}>
                     <p className={styles.eyebrow}>Secure workspace</p>
                     <h1 className={styles.title}>Welcome back</h1>
@@ -79,16 +65,7 @@ export default function LoginPage() {
                             <label htmlFor="password">Password</label>
                             <div className={styles.passwordInput}>
                                 <input id="password" name="password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required disabled={loading} />
-                                <button
-                                    className={styles.passwordToggle}
-                                    type="button"
-                                    onClick={() => setShowPassword((visible) => !visible)}
-                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                    aria-pressed={showPassword}
-                                    disabled={loading}
-                                >
-                                    {showPassword ? 'Hide' : 'Show'}
-                                </button>
+                                <button className={styles.passwordToggle} type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} disabled={loading}>{showPassword ? 'Hide' : 'Show'}</button>
                             </div>
                         </div>
                         <Button type="submit" disabled={loading} className={styles.submit}>{loading ? 'Signing in…' : 'Sign in'}</Button>
