@@ -200,7 +200,9 @@ The DSN is a public ingestion identifier, not an authentication secret. Never pu
 
 ### Source maps
 
-Production builds generate source maps. To upload them, configure these GitHub Actions secrets: `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJECT`. The production deploy workflow uploads source maps only when all three are present. The auth token is used only in GitHub Actions and is never exposed to the browser bundle.
+The normal Render production build does not emit or publish source-map files. The dedicated `.github/workflows/sentry-sourcemaps.yml` workflow validates both build modes: normal public assets must contain no source maps or source-map references, while a separate hidden-source-map build is used for private upload.
+
+To enable uploads, configure these GitHub Actions secrets: `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, and `VITE_SENTRY_DSN`. If any value is absent, the upload job safely skips; build validation still runs. The auth token is used only in GitHub Actions and is never exposed to the browser bundle. The DSN is a public ingestion identifier, not an authentication secret.
 
 ### Verification
 
@@ -233,4 +235,4 @@ The backend currently deploys separately from its `master` branch. Verify the Re
 
 ## Client branding
 
-The application is structured for client-specific branding. The company name, approved logo, and visual identity will be applied to the public sign-in experience and shared application shell once the client supplies the approved brand assets. Do not commit customer logos or identifying assets until they have been provided and approved.
+The current client-facing application is branded for **Data Integrated**. The approved Data Integrated wordmark is used on the sign-in experience and shared staff and employee navigation. Keep the client name and logo consistent across future screens, notifications, and generated documents; do not restore generic demo branding.
