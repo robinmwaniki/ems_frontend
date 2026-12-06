@@ -121,11 +121,11 @@ jobs:
 
       - name: Install Sentry CLI
         if: steps.sentry-config.outputs.configured == 'true'
-        run: npm install --global sentry@0.49.0
+        run: npm install --global @sentry/cli@2.58.5
 
       - name: Create Sentry release
         if: steps.sentry-config.outputs.configured == 'true'
-        run: sentry release create "$SENTRY_ORG/$SENTRY_RELEASE" --project "$SENTRY_PROJECT"
+        run: sentry-cli releases new --project "$SENTRY_PROJECT" "$SENTRY_RELEASE"
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
@@ -134,11 +134,11 @@ jobs:
 
       - name: Inject debug IDs
         if: steps.sentry-config.outputs.configured == 'true'
-        run: sentry sourcemap inject ./dist
+        run: sentry-cli sourcemaps inject ./dist
 
       - name: Upload source maps
         if: steps.sentry-config.outputs.configured == 'true'
-        run: sentry sourcemap upload --release "$SENTRY_RELEASE" ./dist
+        run: sentry-cli sourcemaps upload --release "$SENTRY_RELEASE" ./dist
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
@@ -147,7 +147,7 @@ jobs:
 
       - name: Finalize Sentry release
         if: steps.sentry-config.outputs.configured == 'true'
-        run: sentry release finalize "$SENTRY_ORG/$SENTRY_RELEASE"
+        run: sentry-cli releases finalize "$SENTRY_RELEASE"
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
