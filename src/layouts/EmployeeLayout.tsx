@@ -2,58 +2,70 @@ import { useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
 import ThemeToggle from '@/components/ThemeToggle'
+import NavIcon, { type NavIconName } from '@/components/NavIcon'
 import styles from './Layout.module.css'
 
-const nav = [
-    { to:'/employee/dashboard', icon:'▦', label:'Dashboard' },
-    { to:'/employee/profile', icon:'♙', label:'My Profile' },
-    { to:'/employee/leave', icon:'◷', label:'My Leave' },
-    { to:'/employee/attendance', icon:'◷', label:'Attendance' },
-    { to:'/employee/payroll', icon:'KSh', label:'My Payroll' },
-    { to:'/employee/notifications', icon:'◉', label:'Notifications' },
-    { to:'/employee/announcements', icon:'▤', label:'Announcements' },
-    { to:'/employee/performance', icon:'★', label:'My Performance' },
-    { to:'/employee/change-password', icon:'⌑', label:'Change Password' },
+type NavItem = { to: string; icon: NavIconName; label: string }
+const sections: { title: string; items: NavItem[] }[] = [
+  { title: 'Overview', items: [{ to: '/employee/dashboard', icon: 'dashboard', label: 'Dashboard' }] },
+  { title: 'My workspace', items: [
+    { to: '/employee/profile', icon: 'user', label: 'My Profile' },
+    { to: '/employee/leave', icon: 'calendar', label: 'My Leave' },
+    { to: '/employee/attendance', icon: 'clock', label: 'Attendance' },
+    { to: '/employee/payroll', icon: 'wallet', label: 'My Payroll' },
+  ] },
+  { title: 'Updates', items: [
+    { to: '/employee/notifications', icon: 'bell', label: 'Notifications' },
+    { to: '/employee/announcements', icon: 'megaphone', label: 'Announcements' },
+    { to: '/employee/performance', icon: 'chart', label: 'My Performance' },
+  ] },
+  { title: 'Account', items: [{ to: '/employee/change-password', icon: 'key', label: 'Change Password' }] },
 ]
 
 export default function EmployeeLayout() {
-    const { user, clearAuth } = useAuthStore()
-    const navigate = useNavigate()
-    const [menuOpen, setMenuOpen] = useState(false)
-    const handleLogout = () => { clearAuth(); navigate('/login') }
-    const closeMenu = () => setMenuOpen(false)
+  const { user, clearAuth } = useAuthStore()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+  const handleLogout = () => { clearAuth(); navigate('/login') }
 
-    return (
-        <div className={styles.shell}>
-            {menuOpen && <button className={styles.backdrop} aria-label="Close navigation" onClick={closeMenu} />}
-            <aside className={[styles.sidebar, menuOpen ? styles.sidebarOpen : ''].join(' ')}>
-                <div className={styles.brand}>
-                    <img className={styles.brandLogo} src="/data-integrated.svg" alt="Data Integrated" />
-                </div>
-                <nav className={styles.nav} aria-label="Employee navigation">
-                    {nav.map((item) => (
-                        <NavLink key={item.to} to={item.to} onClick={closeMenu} className={({ isActive }) => [styles.navLink, isActive ? styles.active : ''].join(' ')}>
-                            <span aria-hidden="true">{item.icon}</span><span>{item.label}</span>
-                        </NavLink>
-                    ))}
-                </nav>
-                <div className={styles.sidebarFooter}>
-                    <ThemeToggle />
-                    <div className={styles.userChip}>
-                        <span className={styles.avatar}>{user?.firstName?.charAt(0).toUpperCase() ?? user?.username?.charAt(0).toUpperCase() ?? 'U'}</span>
-                        <span>{user?.firstName ?? user?.username}</span>
-                    </div>
-                    <button className={styles.logoutBtn} onClick={handleLogout}>Sign out</button>
-                </div>
-            </aside>
-            <main className={styles.content}>
-                <header className={styles.mobileHeader}>
-                    <button className={styles.mobileMenuButton} onClick={() => setMenuOpen(true)} aria-label="Open navigation">☰</button>
-                    <img className={styles.mobileBrandLogo} src="/data-integrated.svg" alt="Data Integrated" />
-                    <ThemeToggle />
-                </header>
-                <Outlet />
-            </main>
+  return (
+    <div className={styles.shell}>
+      {menuOpen && <button className={styles.backdrop} aria-label="Close navigation" onClick={closeMenu} />}
+      <aside className={[styles.sidebar, menuOpen ? styles.sidebarOpen : ''].join(' ')}>
+        <div className={styles.brand}>
+          <img className={styles.brandLogo} src="/data-integrated.svg" alt="Data Integrated" />
+          <span className={styles.brandCaption}>EMPLOYEE PORTAL</span>
         </div>
-    )
+        <nav className={styles.nav} aria-label="Employee navigation">
+          {sections.map(section => (
+            <div className={styles.navSection} key={section.title}>
+              <h2 className={styles.navSectionTitle}>{section.title}</h2>
+              {section.items.map(item => (
+                <NavLink key={item.to} to={item.to} onClick={closeMenu} className={({ isActive }) => [styles.navLink, isActive ? styles.active : ''].join(' ')}>
+                  <span className={styles.navIcon}><NavIcon name={item.icon} /></span><span className={styles.navLabel}>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className={styles.sidebarFooter}>
+          <div className={styles.sidebarTools}><ThemeToggle /><span>Appearance</span></div>
+          <div className={styles.userChip}>
+            <span className={styles.avatar}>{user?.firstName?.charAt(0).toUpperCase() ?? user?.username?.charAt(0).toUpperCase() ?? 'U'}</span>
+            <span className={styles.userDetails}><strong>{user?.firstName ?? user?.username}</strong><small>Employee account</small></span>
+          </div>
+          <button className={styles.logoutBtn} onClick={handleLogout}><NavIcon name="log-out" />Sign out</button>
+        </div>
+      </aside>
+      <main className={styles.content}>
+        <header className={styles.mobileHeader}>
+          <button className={styles.mobileMenuButton} onClick={() => setMenuOpen(true)} aria-label="Open navigation">☰</button>
+          <img className={styles.mobileBrandLogo} src="/data-integrated.svg" alt="Data Integrated" />
+          <ThemeToggle />
+        </header>
+        <Outlet />
+      </main>
+    </div>
+  )
 }
