@@ -29,7 +29,7 @@ export default function AdminDashboard() {
             </section>
             {isLoading ? (
                 <div className="dashboardStats" aria-label="Loading dashboard statistics">
-                    {Array.from({ length: 6 }, (_, index) => <Card key={index} style={{ height: 132, background: 'var(--surface-muted)' }} />)}
+                    {Array.from({ length: 6 }, (_, index) => <Card key={index} style={{ padding: 0 }}><div style={{ height: 132, background: 'var(--surface-muted)' }} /></Card>)}
                 </div>
             ) : isError || !data ? (
                 <Card style={{ padding: '2rem', textAlign: 'center' }}>
