@@ -55,7 +55,7 @@ export default function LoginPage() {
         <main className={styles.page}>
             <section className={styles.story} aria-label="Employee management platform">
                 <div className={styles.orbit} aria-hidden="true"><div className={styles.orbitInner} /></div>
-                <div className={styles.brand}><span className={styles.brandMark}>EMS</span><span>Workforce Management</span></div>
+                <div className={styles.brand}><span className={styles.brandMark} aria-hidden="true">DI</span><span>DATA INTEGRATED</span></div>
                 <h2 className={styles.headline}>A clearer way to manage your people.</h2>
                 <p className={styles.description}>One secure workspace for employee records, attendance, leave management and payroll.</p>
                 <ul className={styles.features}>
@@ -93,7 +93,7 @@ export default function LoginPage() {
                         </div>
                         <Button type="submit" disabled={loading} className={styles.submit}>{loading ? 'Signing in…' : 'Sign in'}</Button>
                     </form>
-                    <p className={styles.footer}>© 2026 Employee Management System</p>
+                    <p className={styles.footer}>© 2026 Data Integrated</p>
                 </div>
             </section>
         </main>
