@@ -9,6 +9,7 @@ export function ThemeProvider({children}:{children:ReactNode}) {
 export default function ThemeToggle(){
  const context=useContext(ThemeContext);if(!context)throw new Error('ThemeToggle must be used inside ThemeProvider')
  const {theme,toggleTheme}=context
- return <button type="button" onClick={toggleTheme} aria-label={theme==='light'?'Switch to dark mode':'Switch to light mode'} aria-pressed={theme==='dark'} title={theme==='light'?'Switch to dark mode':'Switch to light mode'} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'.5rem',minHeight:38,padding:'0 .75rem',border:'1px solid rgba(255,255,255,.16)',borderRadius:9,background:'rgba(255,255,255,.07)',color:'#fff',cursor:'pointer',fontSize:'.82rem',fontWeight:600}}>
- <span aria-hidden="true">{theme==='light'?'☾':'☀'}</span><span>{theme==='light'?'Dark mode':'Light mode'}</span></button>
+ const next=theme==='light'?'dark':'light'
+ return <button type="button" className="themeToggle" onClick={toggleTheme} aria-label={`Switch to ${next} mode`} aria-pressed={theme==='dark'} title={`Switch to ${next} mode`}>
+ <span className="themeToggleIcon" aria-hidden="true">{theme==='light'?'☾':'☀'}</span><span>{theme==='light'?'Dark mode':'Light mode'}</span></button>
 }
