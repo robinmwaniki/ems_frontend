@@ -50,7 +50,7 @@ export default function MyPayrollPage() {
                                     <Button
                                         size="sm"
                                         variant="ghost"
-                                        onClick={() => meApi.downloadPayslip(p.id).catch(() => undefined)}
+                                        onClick={() => { void meApi.downloadPayslip(p.id) }}
                                     >
                                         PDF
                                     </Button>
