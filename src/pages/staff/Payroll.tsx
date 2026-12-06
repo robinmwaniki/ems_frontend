@@ -47,6 +47,7 @@ export default function PayrollPage() {
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<number | null>(null)
     const [form, setForm] = useState<PayrollForm>(emptyForm)
+    const [employeeSearch, setEmployeeSearch] = useState('')
 
     const { data, isLoading, isError, refetch } = useQuery({
         queryKey: ['payroll', page],
@@ -54,8 +55,8 @@ export default function PayrollPage() {
     })
 
     const { data: employeesData } = useQuery({
-        queryKey: ['employees', 'payroll-options'],
-        queryFn: () => employeesApi.list(0, 100),
+        queryKey: ['employees', 'payroll-options', employeeSearch],
+        queryFn: () => employeesApi.list(0, 100, employeeSearch.trim() || undefined),
     })
 
     const toRequest = (values: PayrollForm): PayrollRequest => ({
@@ -100,6 +101,7 @@ export default function PayrollPage() {
 
     const startEdit = (record: NonNullable<typeof data>['content'][number]) => {
         setEditingId(record.id)
+        setEmployeeSearch(record.employeeName)
         setForm({
             employeeId: String(record.employeeId),
             payrollMonth: record.payrollMonth,
@@ -141,6 +143,10 @@ export default function PayrollPage() {
                         style={{ display: 'grid', gap: '.9rem' }}
                     >
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.75rem' }}>
+                            <label>
+                                <span>Find employee</span>
+                                <input type="search" value={employeeSearch} onChange={(event) => setEmployeeSearch(event.target.value)} placeholder="Search by employee name or email" style={inputStyle} />
+                            </label>
                             <label>
                                 <span>Employee</span>
                                 <select required value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} style={inputStyle}>
