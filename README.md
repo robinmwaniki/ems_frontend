@@ -226,7 +226,7 @@ Configure these non-secret build environment values in the Render dashboard:
 - `VITE_SENTRY_ENVIRONMENT`: optional environment label.
 - `VITE_APP_RELEASE`: optional release identifier.
 
-Do not set `VITE_DEMO_MODE=true` on the normal production frontend. The isolated demo must use a separately configured frontend service and its own demo API origin. Keep private Sentry source-map upload credentials in GitHub Actions secrets only; never expose them through `VITE_` variables.
+Keep private Sentry source-map upload credentials in GitHub Actions secrets only; never expose them through `VITE_` variables.
 
 The backend currently deploys separately from its `master` branch. Verify the Render service's configured branch and build settings in the Render dashboard before changing branch strategy or promoting a release.
 
