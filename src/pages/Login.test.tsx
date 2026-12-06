@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeUser } from '@/test/fixtures'
+import LoginPage from './Login'
 
 const authMocks = vi.hoisted(() => ({
     login: vi.fn(),
@@ -26,7 +27,7 @@ describe('standard login', () => {
         render(
             <MemoryRouter initialEntries={['/login']}>
                 <Routes>
-                    <Route path="/login" element={(<LoginPageForTest />)} />
+                    <Route path="/login" element={(<LoginPage />)} />
                     <Route path="/dashboard" element={<p>Staff dashboard</p>} />
                 </Routes>
             </MemoryRouter>,
@@ -45,7 +46,7 @@ describe('standard login', () => {
         authMocks.login.mockRejectedValue(new Error('Unauthorized'))
         const user = userEvent.setup()
 
-        render(<MemoryRouter><LoginPageForTest /></MemoryRouter>)
+        render(<MemoryRouter><LoginPage /></MemoryRouter>)
 
         await user.type(screen.getByLabelText(/username/i), 'wrong.user')
         await user.type(screen.getByLabelText(/password/i), 'wrong-password')
