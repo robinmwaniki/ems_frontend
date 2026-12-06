@@ -226,24 +226,11 @@ Configure these non-secret build environment values in the Render dashboard:
 - `VITE_SENTRY_ENVIRONMENT`: optional environment label.
 - `VITE_APP_RELEASE`: optional release identifier.
 
-Do not set `VITE_DEMO_MODE=true` on the normal production frontend. The isolated demo must use a separately configured frontend service and its own demo API origin. Keep private Sentry source-map upload credentials in GitHub Actions secrets only; never expose them through `VITE_` variables.
+Keep private Sentry source-map upload credentials in GitHub Actions secrets only; never expose them through `VITE_` variables.
 
 The backend currently deploys separately from its `master` branch. Verify the Render service's configured branch and build settings in the Render dashboard before changing branch strategy or promoting a release.
 
 
-## Isolated public demo
+## Client branding
 
-The public demo is a separate, read-only deployment. It must use a dedicated backend/gateway and a separate database containing synthetic records only. Do not point the demo build at the production API or production database.
-
-For the demo frontend build, set:
-
-~~~dotenv
-VITE_DEMO_MODE=true
-VITE_DEMO_API_URL=https://your-dedicated-demo-api.example.com
-~~~
-
-`VITE_DEMO_API_URL` must be an absolute HTTP(S) origin. If it is missing or invalid, demo login is disabled and the frontend deliberately does not fall back to `VITE_API_URL`. The role selector requests a short-lived demo token from `POST /api/demo/login?role=ADMIN|HR_MANAGER|EMPLOYEE`; no demo passwords or tokens are bundled in the frontend.
-
-For normal production builds, leave `VITE_DEMO_MODE` unset or set it to `false`. The existing `VITE_API_URL` behavior and regular username/password sign-in remain unchanged. Do not enable demo mode on the production frontend service.
-
-The demo backend must independently enforce read-only access, use its own JWT secret, apply rate limits, and allow CORS only from the demo frontend origin. Frontend restrictions are defense in depth, not a replacement for backend authorization.
+The application is structured for client-specific branding. The company name, approved logo, and visual identity will be applied to the public sign-in experience and shared application shell once the client supplies the approved brand assets. Do not commit customer logos or identifying assets until they have been provided and approved.
