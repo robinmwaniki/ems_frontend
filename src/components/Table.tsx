@@ -1,35 +1,16 @@
 import type { ReactNode } from 'react'
-
-interface Props {
-    head: string[]
-    children: ReactNode
-    empty?: string
-}
-
+interface Props { head: string[]; children: ReactNode; empty?: string }
 export default function Table({ head, children, empty = 'No records found.' }: Props) {
     return (
-        <div style={{ width: '100%', minWidth: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-            <table style={{ width: '100%', minWidth: 680, borderCollapse: 'collapse', fontSize: '.9rem' }}>
-                <thead>
-                    <tr style={{ background: 'var(--surface-muted)' }}>
-                        {head.map((h) => (
-                            <th key={h} style={{ padding: '.9rem 1.1rem', textAlign: 'left', fontSize: '.72rem', fontWeight: 650, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--muted)', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>
-                                {h}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
+        <div className="dataTableWrap">
+            <table className="dataTable">
+                <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
                 <tbody>{children}</tbody>
             </table>
-            {!children && <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--muted)' }}>{empty}</div>}
+            {!children && <div className="tableEmpty">{empty}</div>}
         </div>
     )
 }
-
 export function Td({ children }: { children: ReactNode }) {
-    return (
-        <td style={{ padding: '.9rem 1.1rem', borderBottom: '1px solid var(--border)', verticalAlign: 'middle', color: 'var(--text)' }}>
-            {children}
-        </td>
-    )
+    return <td>{children}</td>
 }
