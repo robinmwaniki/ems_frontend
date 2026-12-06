@@ -28,8 +28,7 @@ export default function EmployeeLayout() {
             {menuOpen && <button className={styles.backdrop} aria-label="Close navigation" onClick={closeMenu} />}
             <aside className={[styles.sidebar, menuOpen ? styles.sidebarOpen : ''].join(' ')}>
                 <div className={styles.brand}>
-                    <span className={styles.brandMark} aria-hidden="true">DI</span>
-                    <span>My Workspace</span>
+                    <img className={styles.brandLogo} src="/data-integrated.svg" alt="Data Integrated" />
                 </div>
                 <nav className={styles.nav} aria-label="Employee navigation">
                     {nav.map((item) => (
@@ -50,7 +49,7 @@ export default function EmployeeLayout() {
             <main className={styles.content}>
                 <header className={styles.mobileHeader}>
                     <button className={styles.mobileMenuButton} onClick={() => setMenuOpen(true)} aria-label="Open navigation">☰</button>
-                    <span className={styles.mobileBrand}>Data Integrated</span>
+                    <img className={styles.mobileBrandLogo} src="/data-integrated.svg" alt="Data Integrated" />
                     <ThemeToggle />
                 </header>
                 <Outlet />

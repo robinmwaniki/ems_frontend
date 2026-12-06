@@ -55,7 +55,7 @@ export default function LoginPage() {
         <main className={styles.page}>
             <section className={styles.story} aria-label="Employee management platform">
                 <div className={styles.orbit} aria-hidden="true"><div className={styles.orbitInner} /></div>
-                <div className={styles.brand}><span className={styles.brandMark} aria-hidden="true">DI</span><span>DATA INTEGRATED</span></div>
+                <div className={styles.brand}><img className={styles.brandLogo} src="/data-integrated.svg" alt="Data Integrated" /></div>
                 <h2 className={styles.headline}>A clearer way to manage your people.</h2>
                 <p className={styles.description}>One secure workspace for employee records, attendance, leave management and payroll.</p>
                 <ul className={styles.features}>
