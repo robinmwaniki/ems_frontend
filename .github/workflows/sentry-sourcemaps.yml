@@ -1,0 +1,155 @@
+name: Sentry source maps
+
+on:
+  pull_request:
+    branches: [Develop]
+  push:
+    branches: [Develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentry-sourcemaps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-build-modes:
+    name: Validate production and private source-map builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build normal production assets
+        run: npm run build
+        env:
+          VITE_API_URL: https://employment-management-system-49la.onrender.com
+
+      - name: Ensure production assets do not contain source maps
+        shell: bash
+        run: |
+          if find dist -type f -name '*.map' -print -quit | grep -q .; then
+            echo "::error::Normal production build must not publish source maps."
+            exit 1
+          fi
+          if grep -R --include='*.js' -n 'sourceMappingURL=' dist; then
+            echo "::error::Normal production assets must not reference source maps."
+            exit 1
+          fi
+
+      - name: Build hidden source maps for Sentry
+        run: npm run build
+        env:
+          SENTRY_UPLOAD_SOURCEMAPS: 'true'
+          VITE_APP_RELEASE: ${{ github.sha }}
+          VITE_SENTRY_DSN: https://public@example.ingest.sentry.io/1
+          VITE_API_URL: https://employment-management-system-49la.onrender.com
+
+      - name: Verify hidden maps and release metadata
+        shell: bash
+        run: |
+          if ! find dist -type f -name '*.map' -print -quit | grep -q .; then
+            echo "::error::Sentry upload build did not generate source maps."
+            exit 1
+          fi
+          if grep -R --include='*.js' -n 'sourceMappingURL=' dist; then
+            echo "::error::Hidden source maps must not add public sourceMappingURL references."
+            exit 1
+          fi
+          if ! grep -R --include='*.js' -q "$GITHUB_SHA" dist; then
+            echo "::error::The Git commit SHA was not embedded as the Sentry release."
+            exit 1
+          fi
+
+  upload:
+    name: Upload private source maps to Sentry
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check Sentry configuration
+        id: sentry-config
+        shell: bash
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+        run: |
+          if [[ -n "$SENTRY_AUTH_TOKEN" && -n "$SENTRY_ORG" && -n "$SENTRY_PROJECT" && -n "$VITE_SENTRY_DSN" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sentry source-map upload skipped. Configure SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT, and VITE_SENTRY_DSN to enable it."
+          fi
+
+      - name: Check out source
+        if: steps.sentry-config.outputs.configured == 'true'
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        if: steps.sentry-config.outputs.configured == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Build with hidden source maps
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: npm run build
+        env:
+          SENTRY_UPLOAD_SOURCEMAPS: 'true'
+          VITE_APP_RELEASE: ${{ github.sha }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_API_URL: https://employment-management-system-49la.onrender.com
+
+      - name: Install Sentry CLI
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: npm install --global sentry@0.49.0
+
+      - name: Create Sentry release
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: sentry release create "$SENTRY_ORG/$SENTRY_RELEASE" --project "$SENTRY_PROJECT"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_RELEASE: ${{ github.sha }}
+
+      - name: Inject debug IDs
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: sentry sourcemap inject ./dist
+
+      - name: Upload source maps
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: sentry sourcemap upload --release "$SENTRY_RELEASE" ./dist
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_RELEASE: ${{ github.sha }}
+
+      - name: Finalize Sentry release
+        if: steps.sentry-config.outputs.configured == 'true'
+        run: sentry release finalize "$SENTRY_ORG/$SENTRY_RELEASE"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          SENTRY_RELEASE: ${{ github.sha }}
