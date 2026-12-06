@@ -16,6 +16,7 @@ vi.mock('@/api/auth', () => ({
 
 afterEach(() => {
     vi.clearAllMocks()
+    sessionStorage.clear()
 })
 
 describe('standard login', () => {
@@ -34,7 +35,7 @@ describe('standard login', () => {
         )
 
         await user.type(screen.getByLabelText(/username/i), 'hr.manager')
-        await user.type(screen.getByLabelText(/password/i), 'correct-password')
+        await user.type(screen.getByLabelText('Password', { exact: true }), 'correct-password')
         await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
         await waitFor(() => expect(screen.getByText('Staff dashboard')).toBeInTheDocument())
