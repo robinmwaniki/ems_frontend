@@ -50,7 +50,7 @@ describe('standard login', () => {
         render(<MemoryRouter><LoginPage /></MemoryRouter>)
 
         await user.type(screen.getByLabelText(/username/i), 'wrong.user')
-        await user.type(screen.getByLabelText(/password/i), 'wrong-password')
+        await user.type(screen.getByLabelText('Password', { exact: true }), 'wrong-password')
         await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(/unable to sign in/i)
