@@ -1,11 +1,8 @@
-
 import axios from 'axios'
 import toast from 'react-hot-toast'
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? ''
-
 export const client = axios.create({
-    baseURL: BASE_URL,
+    baseURL: import.meta.env.VITE_API_URL ?? '',
     headers: {
         'Content-Type': 'application/json',
     },
