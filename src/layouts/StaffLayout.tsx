@@ -15,11 +15,11 @@ export default function StaffLayout(){
  return <div className={styles.shell}>
  {menuOpen&&<button className={styles.backdrop} aria-label="Close navigation" onClick={close}/>}
  <aside className={[styles.sidebar,menuOpen?styles.sidebarOpen:''].join(' ')}>
- <div className={styles.brand}><span className={styles.brandMark} aria-hidden="true">DI</span><span>Data Integrated</span></div>
+ <div className={styles.brand}><img className={styles.brandLogo} src="/data-integrated.svg" alt="Data Integrated" /></div>
  <nav className={styles.nav} aria-label="Main navigation">
  {nav.map(x=><NavLink key={x.to} to={x.to} onClick={close} className={({isActive})=>[styles.navLink,isActive?styles.active:''].join(' ')}><span aria-hidden="true">{x.icon}</span><span>{x.label}</span></NavLink>)}
  {isAdmin()&&adminNav.map(x=><NavLink key={x.to} to={x.to} onClick={close} className={({isActive})=>[styles.navLink,isActive?styles.active:''].join(' ')}><span aria-hidden="true">{x.icon}</span><span>{x.label}</span></NavLink>)}
  </nav><div className={styles.sidebarFooter}><ThemeToggle/><div className={styles.userChip}><span className={styles.avatar}>{user?.firstName?.charAt(0).toUpperCase()??user?.username?.charAt(0).toUpperCase()??'U'}</span><span>{user?.username}</span></div><button className={styles.logoutBtn} onClick={()=>{clearAuth();navigate('/login')}}>Sign out</button></div>
- </aside><main className={styles.content}><header className={styles.mobileHeader}><button className={styles.mobileMenuButton} onClick={()=>setMenuOpen(true)} aria-label="Open navigation">☰</button><span className={styles.mobileBrand}>Data Integrated</span><ThemeToggle/></header><Outlet/></main>
+ </aside><main className={styles.content}><header className={styles.mobileHeader}><button className={styles.mobileMenuButton} onClick={()=>setMenuOpen(true)} aria-label="Open navigation">☰</button><img className={styles.mobileBrandLogo} src="/data-integrated.svg" alt="Data Integrated" /><ThemeToggle/></header><Outlet/></main>
  </div>
 }
