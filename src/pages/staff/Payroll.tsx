@@ -222,7 +222,7 @@ export default function PayrollPage() {
                                 <Td>{fmt(record.tax)}</Td>
                                 <Td><span style={{ fontWeight: 600, color: '#166534' }}>{fmt(record.netSalary)}</span></Td>
                                 <Td>
-                                    <Button size="sm" variant="ghost" onClick={() => payrollApi.downloadPayslip(record.id).catch(() => undefined)}>
+                                    <Button size="sm" variant="ghost" onClick={() => { void payrollApi.downloadPayslip(record.id) }}>
                                         PDF
                                     </Button>
                                 </Td>
