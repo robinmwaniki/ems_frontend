@@ -2,15 +2,14 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import toast from 'react-hot-toast'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { makeUser } from '@/test/fixtures'
+import { useAuthStore } from '@/store/auth'
 import { client } from './client'
 
 vi.mock('react-hot-toast', () => ({
     default: { error: vi.fn(), success: vi.fn() },
 }))
 
-// Replaces the network layer so no real request is made. The adapter returns
-// a response with the given status, or throws the error axios would throw.
-// It also records each request so tests can inspect what was sent.
 function mockServer(status: number, data: unknown = {}) {
     const requests: InternalAxiosRequestConfig[] = []
 
@@ -40,21 +39,19 @@ function mockServer(status: number, data: unknown = {}) {
 }
 
 describe('API client', () => {
-    const replace = vi.fn()
-
     beforeEach(() => {
-        // jsdom cannot navigate, so replace window.location with a stub.
-        vi.stubGlobal('location', { pathname: '/employees', replace })
+        sessionStorage.clear()
+        useAuthStore.setState({ token: null, user: null })
+        vi.clearAllMocks()
     })
 
     afterEach(() => {
-        vi.unstubAllGlobals()
-        replace.mockClear()
+        client.defaults.adapter = undefined
     })
 
     describe('request authorization', () => {
         it('sends the stored token as a Bearer header', async () => {
-            sessionStorage.setItem('token', 'abc123')
+            useAuthStore.getState().setAuth('abc123', makeUser('ROLE_ADMIN'))
             const requests = mockServer(200)
 
             await client.get('/api/employees')
@@ -72,37 +69,27 @@ describe('API client', () => {
     })
 
     describe('401 responses', () => {
-        it('clears the token and redirects to the login page', async () => {
-            sessionStorage.setItem('token', 'expired')
+        it('clears persisted and in-memory authentication state', async () => {
+            useAuthStore.getState().setAuth('expired', makeUser('ROLE_ADMIN'))
             mockServer(401)
 
             await expect(client.get('/api/employees')).rejects.toBeDefined()
 
             expect(sessionStorage.getItem('token')).toBeNull()
-            expect(replace).toHaveBeenCalledWith('/login')
+            expect(useAuthStore.getState().token).toBeNull()
+            expect(useAuthStore.getState().user).toBeNull()
             expect(toast.error).not.toHaveBeenCalled()
         })
 
-        it('does not redirect when already on the login page', async () => {
-            vi.stubGlobal('location', { pathname: '/login', replace })
-            sessionStorage.setItem('token', 'expired')
+        it('does not clear the session when the login request itself fails', async () => {
+            useAuthStore.getState().setAuth('still-valid', makeUser('ROLE_ADMIN'))
             mockServer(401)
 
-            await expect(client.get('/api/employees')).rejects.toBeDefined()
-
-            expect(replace).not.toHaveBeenCalled()
-        })
-
-        it('leaves the session alone when the login request itself fails', async () => {
-            sessionStorage.setItem('token', 'still-valid')
-            mockServer(401)
-
-            await expect(
-                client.post('/api/auth/login', {}),
-            ).rejects.toBeDefined()
+            await expect(client.post('/api/auth/login', {})).rejects.toBeDefined()
 
             expect(sessionStorage.getItem('token')).toBe('still-valid')
-            expect(replace).not.toHaveBeenCalled()
+            expect(useAuthStore.getState().token).toBe('still-valid')
+            expect(useAuthStore.getState().user?.role).toBe('ROLE_ADMIN')
             expect(toast.error).not.toHaveBeenCalled()
         })
     })
@@ -111,9 +98,7 @@ describe('API client', () => {
         it('shows the server message for a failed request', async () => {
             mockServer(400, { message: 'Email already exists' })
 
-            await expect(
-                client.post('/api/employees', {}),
-            ).rejects.toBeDefined()
+            await expect(client.post('/api/employees', {})).rejects.toBeDefined()
 
             expect(toast.error).toHaveBeenCalledWith('Email already exists')
         })
@@ -123,9 +108,7 @@ describe('API client', () => {
 
             await expect(client.get('/api/employees')).rejects.toBeDefined()
 
-            expect(toast.error).toHaveBeenCalledWith(
-                'Something broke on the server',
-            )
+            expect(toast.error).toHaveBeenCalledWith('Something broke on the server')
         })
 
         it('does not show a toast for 403 responses', async () => {
@@ -134,7 +117,6 @@ describe('API client', () => {
             await expect(client.get('/api/employees')).rejects.toBeDefined()
 
             expect(toast.error).not.toHaveBeenCalled()
-            expect(replace).not.toHaveBeenCalled()
         })
     })
 })
