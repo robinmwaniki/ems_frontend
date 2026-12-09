@@ -36,3 +36,36 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: https://employment-management-system-49la.onrender.com
+
+  container:
+    name: Build and smoke-test production container
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build production image
+        run: |
+          docker build \
+            --build-arg VITE_API_URL=https://api.example.invalid \
+            --build-arg VITE_SENTRY_ENVIRONMENT=ci \
+            --tag ems-frontend:ci .
+      - name: Verify non-root runtime
+        run: |
+          test "$(docker image inspect ems-frontend:ci --format '{{.Config.User}}')" = "nginx"
+      - name: Smoke-test health, root and SPA route
+        run: |
+          docker run --detach --name ems-frontend-ci --publish 8080:8080 ems-frontend:ci
+          trap 'docker logs ems-frontend-ci; docker rm --force ems-frontend-ci' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8080/healthz >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8080/healthz | grep -q '^ok$'
+          curl --fail --silent http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          curl --fail --silent http://127.0.0.1:8080/employee/payroll | grep -q '<div id="root">'
+          docker exec ems-frontend-ci sh -c 'grep -R -q "https://api.example.invalid" /usr/share/nginx/html/assets'
+          docker exec ems-frontend-ci sh -c 'test -z "$(find /usr/share/nginx/html -type f -name "*.map" -print -quit)"'

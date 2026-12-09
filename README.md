@@ -236,3 +236,28 @@ The backend currently deploys separately from its `master` branch. Verify the Re
 ## Client branding
 
 The current client-facing application is branded for **Data Integrated**. The approved Data Integrated wordmark is used on the sign-in experience and shared staff and employee navigation. Keep the client name and logo consistent across future screens, notifications, and generated documents; do not restore generic demo branding.
+
+
+## Production Docker deployment
+
+The repository includes a multi-stage `Dockerfile`:
+
+- A pinned Node.js build image installs dependencies with `npm ci` and creates the Vite production bundle.
+- A small Nginx runtime serves only `dist`; the image runs as the unprivileged `nginx` user on port `8080`.
+- React Router paths fall back to `index.html`. Content-hashed files under `/assets/` receive immutable caching; the HTML entry point is revalidated.
+- `/healthz` returns HTTP 200 for container and platform health checks.
+- Public source maps are disabled and the Docker build fails if any `.map` file is emitted.
+
+Build and run locally:
+
+```bash
+docker build \
+  --build-arg VITE_API_URL=https://your-ems-api.example.com \
+  --tag ems-frontend:local .
+
+docker run --rm --publish 8080:8080 ems-frontend:local
+```
+
+Open `http://localhost:8080`. Replace the API URL with the reachable backend or gateway origin. The API URL, Sentry DSN, Sentry environment and release identifier are public Vite build-time settings and are embedded in the browser bundle. Never pass passwords, signing keys, database URLs, Sentry auth tokens or other private credentials as build arguments or `VITE_` variables.
+
+For a hosted deployment, build the image with the public API origin configured for that environment and expose container port `8080`. Configure TLS at the platform ingress/load balancer. The container does not require a writable persistent volume because the frontend serves immutable static assets only.
