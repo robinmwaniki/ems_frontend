@@ -27,9 +27,8 @@ RUN npm run build \
 FROM nginx:1.29.3-alpine AS runtime
 
 RUN rm -f /etc/nginx/conf.d/default.conf \
-    && sed -i 's#pid /run/nginx.pid;#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
-    && mkdir -p /tmp/client_temp /tmp/proxy_temp /tmp/fastcgi_temp /tmp/uwsgi_temp /tmp/scgi_temp \
-    && chown -R nginx:nginx /tmp /var/cache/nginx /usr/share/nginx/html
+    && mkdir -p /run /tmp/client_temp /tmp/proxy_temp /tmp/fastcgi_temp /tmp/uwsgi_temp /tmp/scgi_temp \
+    && chown -R nginx:nginx /run /tmp /var/cache/nginx /usr/share/nginx/html
 
 COPY --from=build --chown=nginx:nginx /app/dist/ /usr/share/nginx/html/
 COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/conf.d/default.conf
