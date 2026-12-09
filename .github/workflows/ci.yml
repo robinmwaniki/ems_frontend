@@ -67,4 +67,5 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/healthz | grep -q '^ok$'
           curl --fail --silent http://127.0.0.1:8080/ | grep -q '<div id="root">'
           curl --fail --silent http://127.0.0.1:8080/employee/payroll | grep -q '<div id="root">'
-          docker exec ems-frontend-ci sh -c "test -z \"\$(find /usr/share/nginx/html -type f -name '*.map' -print -quit)\""
+          docker exec ems-frontend-ci sh -c 'grep -R -q "https://api.example.invalid" /usr/share/nginx/html/assets'
+          docker exec ems-frontend-ci sh -c 'test -z "$(find /usr/share/nginx/html -type f -name "*.map" -print -quit)"'
