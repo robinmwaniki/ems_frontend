@@ -19,7 +19,7 @@ const inputStyle = {
 export default function AttendancePage() {
     const qc = useQueryClient()
     const [page, setPage] = useState(0)
-    const [employeeId, setEmployeeId] = useState('')
+    const [employeePublicId, setEmployeePublicId] = useState('')
 
     const { data, isLoading, isError, refetch } = useQuery({
         queryKey: ['staff-attendance', page],
@@ -32,7 +32,7 @@ export default function AttendancePage() {
     })
 
     const checkInMutation = useMutation({
-        mutationFn: () => attendanceApi.checkIn(Number(employeeId)),
+        mutationFn: () => attendanceApi.checkIn(employeePublicId),
         onSuccess: async () => {
             toast.success('Employee checked in.')
             await qc.invalidateQueries({ queryKey: ['staff-attendance'] })
@@ -41,7 +41,7 @@ export default function AttendancePage() {
     })
 
     const checkOutMutation = useMutation({
-        mutationFn: () => attendanceApi.checkOut(Number(employeeId)),
+        mutationFn: () => attendanceApi.checkOut(employeePublicId),
         onSuccess: async () => {
             toast.success('Employee checked out.')
             await qc.invalidateQueries({ queryKey: ['staff-attendance'] })
@@ -59,24 +59,24 @@ export default function AttendancePage() {
                 <div style={{ display: 'flex', gap: '.75rem', flexWrap: 'wrap', alignItems: 'end' }}>
                     <label style={{ display: 'grid', gap: '.35rem', minWidth: 260 }}>
                         <span style={{ fontSize: '.85rem', fontWeight: 600 }}>Employee</span>
-                        <select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} style={inputStyle}>
+                        <select value={employeePublicId} onChange={(e) => setEmployeePublicId(e.target.value)} style={inputStyle}>
                             <option value="">Select employee</option>
-                            {employeesData?.content.map((employee) => (
-                                <option key={employee.id} value={employee.id}>
+                            {employeesData?.content.filter(employee => employee.publicId).map((employee) => (
+                                <option key={employee.publicId} value={employee.publicId}>
                                     {employee.firstName} {employee.lastName} — {employee.email}
                                 </option>
                             ))}
                         </select>
                     </label>
                     <Button
-                        disabled={!employeeId || checkInMutation.isPending || checkOutMutation.isPending}
+                        disabled={!employeePublicId || checkInMutation.isPending || checkOutMutation.isPending}
                         onClick={() => checkInMutation.mutate()}
                     >
                         {checkInMutation.isPending ? 'Checking in…' : 'Check In'}
                     </Button>
                     <Button
                         variant="secondary"
-                        disabled={!employeeId || checkInMutation.isPending || checkOutMutation.isPending}
+                        disabled={!employeePublicId || checkInMutation.isPending || checkOutMutation.isPending}
                         onClick={() => checkOutMutation.mutate()}
                     >
                         {checkOutMutation.isPending ? 'Checking out…' : 'Check Out'}
