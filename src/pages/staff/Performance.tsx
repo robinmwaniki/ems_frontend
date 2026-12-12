@@ -200,7 +200,7 @@ export default function PerformancePage() {
                                 <Td>{review.goals || '—'}</Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                        <Button variant="ghost" size="sm" disabled={!review.publicId || !review.employeePublicId} onClick={() => startEdit(review)}>Edit</Button>
+                                        {canUpdatePerformance && <Button variant="ghost" size="sm" disabled={!review.publicId || !review.employeePublicId} onClick={() => startEdit(review)}>Edit</Button>}
                                         {canDeletePerformance && <Button
                                             variant="danger"
                                             size="sm"
