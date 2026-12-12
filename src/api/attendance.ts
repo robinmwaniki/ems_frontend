@@ -7,16 +7,23 @@ export const attendanceApi = {
             .get<Page<Attendance>>('/api/attendance', { params: { page, size } })
             .then((r) => r.data),
 
-    get: (id: number) =>
-        client.get<Attendance>(`/api/attendance/${id}`).then((r) => r.data),
-
-    checkIn: (employeeId: number) =>
+    listForEmployee: (employeePublicId: string, page = 0, size = 10) =>
         client
-            .post<Attendance>('/api/attendance/check-in', { employeeId })
+            .get<Page<Attendance>>(`/api/attendance/employee/public/${employeePublicId}`, {
+                params: { page, size },
+            })
             .then((r) => r.data),
 
-    checkOut: (employeeId: number) =>
+    get: (publicId: string) =>
+        client.get<Attendance>(`/api/attendance/public/${publicId}`).then((r) => r.data),
+
+    checkIn: (employeePublicId: string) =>
         client
-            .put<Attendance>(`/api/attendance/check-out/${employeeId}`)
+            .post<Attendance>('/api/attendance/check-in', { employeePublicId })
+            .then((r) => r.data),
+
+    checkOut: (employeePublicId: string) =>
+        client
+            .put<Attendance>(`/api/attendance/check-out/public/${employeePublicId}`)
             .then((r) => r.data),
 }
