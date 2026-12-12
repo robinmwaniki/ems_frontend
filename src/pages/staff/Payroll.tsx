@@ -78,7 +78,7 @@ export default function PayrollPage() {
     }
 
     const saveMutation = useMutation({
-        mutationFn: ({ id, values }: { id: number | null; values: PayrollForm }) => {
+        mutationFn: ({ id, values }: { id: string | null; values: PayrollForm }) => {
             const request = toRequest(values)
             return id === null ? payrollApi.create(request) : payrollApi.update(id, request)
         },
