@@ -6,6 +6,7 @@ import Card from '@/components/Card'
 import Button from '@/components/Button'
 import Table, { Td } from '@/components/Table'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '@/store/auth'
 
 interface DepartmentForm {
     name: string
@@ -23,6 +24,9 @@ const inputStyle = {
 
 export default function DepartmentsPage() {
     const qc = useQueryClient()
+    const canCreateDepartment = useAuthStore(state => state.hasPermission('department.create'))
+    const canUpdateDepartment = useAuthStore(state => state.hasPermission('department.update'))
+    const canDeleteDepartment = useAuthStore(state => state.hasPermission('department.delete'))
     const [form, setForm] = useState<DepartmentForm>(emptyForm)
     const [editingId, setEditingId] = useState<number | null>(null)
     const [showForm, setShowForm] = useState(false)
@@ -73,10 +77,10 @@ export default function DepartmentsPage() {
             <PageHeader
                 title="Departments"
                 subtitle="Create and maintain company departments."
-                action={<Button onClick={startCreate}>+ Add Department</Button>}
+                action={canCreateDepartment ? <Button onClick={startCreate}>+ Add Department</Button> : undefined}
             />
 
-            {showForm && (
+            {showForm && (canCreateDepartment || canUpdateDepartment) && (
                 <Card style={{ padding: '1.5rem', marginBottom: '1.5rem', maxWidth: 480 }}>
                     <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
                         {editingId === null ? 'New Department' : 'Edit Department'}
@@ -122,8 +126,8 @@ export default function DepartmentsPage() {
                                 <Td>{department.code}</Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem' }}>
-                                        <Button variant="ghost" size="sm" onClick={() => startEdit(department)}>Edit</Button>
-                                        <Button
+                                        {canUpdateDepartment && <Button variant="ghost" size="sm" onClick={() => startEdit(department)}>Edit</Button>}
+                                        {canDeleteDepartment && <Button
                                             variant="danger"
                                             size="sm"
                                             disabled={deleteMutation.isPending}
@@ -134,7 +138,7 @@ export default function DepartmentsPage() {
                                             }}
                                         >
                                             Delete
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 </Td>
                             </tr>
