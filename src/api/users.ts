@@ -11,13 +11,15 @@ export interface UserRequest {
 export const usersApi = {
     list: (page = 0, size = 10) =>
         client.get<Page<User>>('/api/users', { params: { page, size } }).then((r) => r.data),
+    get: (publicId: string) =>
+        client.get<User>(`/api/users/public/${publicId}`).then((r) => r.data),
     create: (data: UserRequest) =>
         client.post<User>('/api/users', data).then((r) => r.data),
-    update: (id: number, data: UserRequest) =>
-        client.put<User>(`/api/users/${id}`, data).then((r) => r.data),
-    enable: (id: number) =>
-        client.post<User>(`/api/users/${id}/enable`).then((r) => r.data),
-    disable: (id: number) =>
-        client.post<User>(`/api/users/${id}/disable`).then((r) => r.data),
-    delete: (id: number) => client.delete(`/api/users/${id}`),
+    update: (publicId: string, data: UserRequest) =>
+        client.put<User>(`/api/users/public/${publicId}`, data).then((r) => r.data),
+    enable: (publicId: string) =>
+        client.post<User>(`/api/users/public/${publicId}/enable`).then((r) => r.data),
+    disable: (publicId: string) =>
+        client.post<User>(`/api/users/public/${publicId}/disable`).then((r) => r.data),
+    delete: (publicId: string) => client.delete(`/api/users/public/${publicId}`),
 }
