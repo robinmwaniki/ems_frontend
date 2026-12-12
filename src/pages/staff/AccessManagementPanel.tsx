@@ -182,7 +182,7 @@ export default function AccessManagementPanel() {
                                 <strong>{bundle.name}</strong> <code style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{bundle.code}</code>
                                 <div style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{bundle.permissionCodes.length} permissions · {bundle.description ?? 'No description'}</div>
                             </div>
-                            {bundle.builtIn ? <Badge>Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editBundle(bundle)}>Edit</Button>}
+                            {bundle.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editBundle(bundle)}>Edit</Button>}
                         </div>
                     ))}
                 </div>
@@ -222,7 +222,7 @@ export default function AccessManagementPanel() {
                                 <strong>{role.name}</strong> <code style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{role.code}</code>
                                 <div style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{role.bundleCodes.join(', ') || 'No bundles'} · {role.description ?? 'No description'}</div>
                             </div>
-                            {role.builtIn ? <Badge>Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editRole(role)}>Edit</Button>}
+                            {role.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editRole(role)}>Edit</Button>}
                         </div>
                     ))}
                 </div>
