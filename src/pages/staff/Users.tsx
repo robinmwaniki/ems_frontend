@@ -224,7 +224,7 @@ export default function UsersPage() {
                                                 title={isCurrentUser ? 'You cannot delete your own account.' : undefined}
                                                 onClick={() => {
                                                     if (window.confirm(`Delete account for ${user.username}?`)) {
-                                                        user.publicId && deleteMutation.mutate(user.publicId)
+                                                        if (user.publicId) deleteMutation.mutate(user.publicId)
                                                     }
                                                 }}
                                             >
