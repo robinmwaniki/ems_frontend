@@ -2,7 +2,7 @@ import { client } from './client'
 import type { Page, User, Role } from '@/types/api'
 
 export interface UserRequest {
-    employeeId: number
+    employeePublicId: string
     username: string
     password?: string
     role: Role

@@ -19,9 +19,9 @@ export interface Payroll {
  insurancePremium:number; deductions:number; tax:number; netSalary:number; residentTaxpayer:boolean
 }
 export interface PerformanceReview { id:number; publicId?:string; employeePublicId?:string; employeeId:number; employeeName:string; reviewDate:string; reviewer:string; rating:number; comments:string; goals:string }
-export interface Announcement { id:number; title:string; message:string; publishDate:string; expiryDate:string }
-export interface Notification { id:number; title:string; message:string; read:boolean; createdAt:string }
-export interface User { id:number; publicId?:string; employeeId?:number; username:string; employeeName:string|null; role:Role; enabled:boolean }
+export interface Announcement { id:number; publicId?:string; title:string; message:string; publishDate:string; expiryDate:string }
+export interface Notification { id:number; publicId?:string; title:string; message:string; read:boolean; createdAt:string }
+export interface User { id:number; publicId?:string; employeeId?:number; employeePublicId?:string; username:string; employeeName:string|null; role:Role; enabled:boolean }
 export interface SystemLog { id:number; username:string; role:string; action:string; description:string; createdAt:string }
 export interface DashboardStats { totalEmployees:number; totalDepartments:number; employeesHiredThisMonth:number; totalPayroll:number; highestSalary:number; lowestSalary:number; averageSalary:number }
 export interface CompanyProfile { companyName:string; kraPin:string|null; nssfEmployerNumber:string|null; shaEmployerNumber:string|null; address:string|null; phoneNumber:string|null; email:string|null }
@@ -35,5 +35,5 @@ export interface StatutoryRemittanceReport {
 }
 
 export interface Permission { code:string; domain:string; action:string; description:string }
-export interface AccessBundle { id:number; code:string; name:string; description:string|null; builtIn:boolean; permissionCodes:string[] }
-export interface AccessRole { id:number; code:string; name:string; description:string|null; builtIn:boolean; bundleIds:number[]; bundleCodes:string[] }
+export interface AccessBundle { id:number; publicId?:string; code:string; name:string; description:string|null; builtIn:boolean; permissionCodes:string[] }
+export interface AccessRole { id:number; publicId?:string; code:string; name:string; description:string|null; builtIn:boolean; bundleIds:number[]; bundleCodes:string[] }
