@@ -7,6 +7,7 @@ import Button from '@/components/Button'
 import Table, { Td } from '@/components/Table'
 import Pager from '@/components/Pager'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '@/store/auth'
 
 interface AnnouncementForm {
     title: string
@@ -32,6 +33,7 @@ const inputStyle = {
 
 export default function AnnouncementsPage() {
     const qc = useQueryClient()
+    const canManageAnnouncements = useAuthStore(state => state.hasPermission('announcement.manage'))
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<number | null>(null)
@@ -104,7 +106,7 @@ export default function AnnouncementsPage() {
                 action={<Button onClick={startCreate}>+ New Announcement</Button>}
             />
 
-            {showForm && (
+            {showForm && canManageAnnouncements && (
                 <Card style={{ padding: '1.5rem', marginBottom: '1.5rem', maxWidth: 560 }}>
                     <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
                         {editingId === null ? 'New Announcement' : 'Edit Announcement'}
@@ -154,8 +156,8 @@ export default function AnnouncementsPage() {
                                 <Td>{announcement.expiryDate}</Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem' }}>
-                                        <Button variant="ghost" size="sm" onClick={() => startEdit(announcement)}>Edit</Button>
-                                        <Button
+                                        {canManageAnnouncements && <Button variant="ghost" size="sm" onClick={() => startEdit(announcement)}>Edit</Button>}
+                                        {canManageAnnouncements && <Button
                                             variant="danger"
                                             size="sm"
                                             disabled={deleteMutation.isPending}
@@ -166,7 +168,7 @@ export default function AnnouncementsPage() {
                                             }}
                                         >
                                             Delete
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 </Td>
                             </tr>
