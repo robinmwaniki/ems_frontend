@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { accessApi, type AccessBundleRequest, type AccessRoleRequest } from '@/api/access'
@@ -37,7 +37,7 @@ export default function AccessManagementPanel() {
     const [roleForm, setRoleForm] = useState<AccessRoleRequest>(emptyRole)
     const [editingRoleId, setEditingRoleId] = useState<number | null>(null)
     const [selectedUserPublicId, setSelectedUserPublicId] = useState('')
-    const [assignedRoleIds, setAssignedRoleIds] = useState<number[]>([])
+    const [roleAssignmentDraft, setRoleAssignmentDraft] = useState<{ userPublicId: string; roleIds: number[] } | null>(null)
     const currentUser = useAuthStore(state => state.user)
 
     const permissionsQuery = useQuery({
@@ -62,13 +62,11 @@ export default function AccessManagementPanel() {
         enabled: Boolean(selectedUserPublicId),
     })
 
-    useEffect(() => {
-        setAssignedRoleIds(
-            userRolesQuery.data?.filter(role => !role.builtIn).map(role => role.id) ?? [],
-        )
-    }, [selectedUserPublicId, userRolesQuery.data])
+    const assignedRoleIds = roleAssignmentDraft?.userPublicId === selectedUserPublicId
+        ? roleAssignmentDraft.roleIds
+        : userRolesQuery.data?.filter(role => !role.builtIn).map(role => role.id) ?? []
 
-    const permissions = permissionsQuery.data ?? []
+    const permissions = useMemo(() => permissionsQuery.data ?? [], [permissionsQuery.data])
     const bundles = bundlesQuery.data ?? []
     const roles = rolesQuery.data ?? []
     const groupedPermissions = useMemo(() => {
@@ -268,7 +266,7 @@ export default function AccessManagementPanel() {
                         <select
                             aria-label="User account for role assignment"
                             value={selectedUserPublicId}
-                            onChange={event => setSelectedUserPublicId(event.target.value)}
+                            onChange={event => { setSelectedUserPublicId(event.target.value); setRoleAssignmentDraft(null) }}
                             style={inputStyle}
                         >
                             <option value="">Select another user</option>
@@ -301,9 +299,17 @@ export default function AccessManagementPanel() {
                                         <input
                                             type="checkbox"
                                             checked={assignedRoleIds.includes(role.id)}
-                                            onChange={() => setAssignedRoleIds(current => current.includes(role.id)
-                                                ? current.filter(id => id !== role.id)
-                                                : [...current, role.id])}
+                                            onChange={() => setRoleAssignmentDraft(current => {
+                                                const currentIds = current?.userPublicId === selectedUserPublicId
+                                                    ? current.roleIds
+                                                    : userRolesQuery.data?.filter(item => !item.builtIn).map(item => item.id) ?? []
+                                                return {
+                                                    userPublicId: selectedUserPublicId,
+                                                    roleIds: currentIds.includes(role.id)
+                                                        ? currentIds.filter(id => id !== role.id)
+                                                        : [...currentIds, role.id],
+                                                }
+                                            })}
                                         />
                                         <span><strong>{role.name}</strong> <code>{role.code}</code><br /><span style={{ color: 'var(--muted)' }}>{role.bundleCodes.join(', ')}</span></span>
                                     </label>
