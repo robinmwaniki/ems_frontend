@@ -11,7 +11,7 @@ import Button from '@/components/Button'
 import toast from 'react-hot-toast'
 
 interface ReviewForm {
-    employeeId: string
+    employeePublicId: string
     reviewDate: string
     reviewer: string
     rating: string
@@ -20,7 +20,7 @@ interface ReviewForm {
 }
 
 const emptyForm: ReviewForm = {
-    employeeId: '',
+    employeePublicId: '',
     reviewDate: '',
     reviewer: '',
     rating: '3',
@@ -40,7 +40,7 @@ export default function PerformancePage() {
     const qc = useQueryClient()
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
-    const [editingId, setEditingId] = useState<number | null>(null)
+    const [editingId, setEditingId] = useState<string | null>(null)
     const [form, setForm] = useState<ReviewForm>(emptyForm)
 
     const { data, isLoading, isError, refetch } = useQuery({
@@ -54,7 +54,7 @@ export default function PerformancePage() {
     })
 
     const toRequest = (values: ReviewForm) => ({
-        employeeId: Number(values.employeeId),
+        employeePublicId: values.employeePublicId,
         reviewDate: values.reviewDate,
         reviewer: values.reviewer.trim(),
         rating: Number(values.rating),
@@ -69,7 +69,7 @@ export default function PerformancePage() {
     }
 
     const saveMutation = useMutation({
-        mutationFn: ({ id, values }: { id: number | null; values: ReviewForm }) => {
+        mutationFn: ({ id, values }: { id: string | null; values: ReviewForm }) => {
             const request = toRequest(values)
             return id === null ? performanceApi.create(request) : performanceApi.update(id, request)
         },
@@ -91,9 +91,10 @@ export default function PerformancePage() {
     })
 
     const startEdit = (review: PerformanceReview) => {
-        setEditingId(review.id)
+        if (!review.publicId || !review.employeePublicId) return
+        setEditingId(review.publicId)
         setForm({
-            employeeId: String(review.employeeId),
+            employeePublicId: review.employeePublicId ?? '',
             reviewDate: review.reviewDate,
             reviewer: review.reviewer,
             rating: String(review.rating),
@@ -126,10 +127,10 @@ export default function PerformancePage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.75rem' }}>
                             <label>
                                 <span>Employee</span>
-                                <select required value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} style={inputStyle}>
+                                <select required value={form.employeePublicId} onChange={(e) => setForm({ ...form, employeePublicId: e.target.value })} style={inputStyle}>
                                     <option value="">Select employee</option>
-                                    {employeesData?.content.map((employee) => (
-                                        <option key={employee.id} value={employee.id}>
+                                    {employeesData?.content.filter(employee => employee.publicId).map((employee) => (
+                                        <option key={employee.publicId} value={employee.publicId}>
                                             {employee.firstName} {employee.lastName} — {employee.email}
                                         </option>
                                     ))}
@@ -163,7 +164,7 @@ export default function PerformancePage() {
                             <textarea rows={3} value={form.goals} onChange={(e) => setForm({ ...form, goals: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} />
                         </label>
                         <div style={{ display: 'flex', gap: '.5rem' }}>
-                            <Button type="submit" disabled={saveMutation.isPending || !employeesData?.content.length}>
+                            <Button type="submit" disabled={saveMutation.isPending || !form.employeePublicId}>
                                 {saveMutation.isPending ? 'Saving…' : 'Save Review'}
                             </Button>
                             <Button type="button" variant="secondary" onClick={resetForm}>Cancel</Button>
@@ -186,7 +187,7 @@ export default function PerformancePage() {
                         empty="No performance reviews."
                     >
                         {data?.content.map((review) => (
-                            <tr key={review.id}>
+                            <tr key={review.publicId ?? review.id}>
                                 <Td>{review.employeeName}</Td>
                                 <Td>{review.reviewDate}</Td>
                                 <Td>{review.reviewer}</Td>
@@ -195,14 +196,14 @@ export default function PerformancePage() {
                                 <Td>{review.goals || '—'}</Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                        <Button variant="ghost" size="sm" onClick={() => startEdit(review)}>Edit</Button>
+                                        <Button variant="ghost" size="sm" disabled={!review.publicId || !review.employeePublicId} onClick={() => startEdit(review)}>Edit</Button>
                                         <Button
                                             variant="danger"
                                             size="sm"
-                                            disabled={deleteMutation.isPending}
+                                            disabled={deleteMutation.isPending || !review.publicId}
                                             onClick={() => {
                                                 if (window.confirm(`Delete performance review for ${review.employeeName}?`)) {
-                                                    deleteMutation.mutate(review.id)
+                                                    deleteMutation.mutate(review.publicId ?? '')
                                                 }
                                             }}
                                         >

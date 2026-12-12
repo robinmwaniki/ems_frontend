@@ -10,7 +10,7 @@ import Pager from '@/components/Pager'
 import toast from 'react-hot-toast'
 
 interface PayrollForm {
-    employeeId: string
+    employeePublicId: string
     payrollMonth: string
     houseAllowance: string
     transportAllowance: string
@@ -22,7 +22,7 @@ interface PayrollForm {
 }
 
 const emptyForm: PayrollForm = {
-    employeeId: '',
+    employeePublicId: '',
     payrollMonth: '',
     houseAllowance: '0',
     transportAllowance: '0',
@@ -45,7 +45,7 @@ export default function PayrollPage() {
     const qc = useQueryClient()
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
-    const [editingId, setEditingId] = useState<number | null>(null)
+    const [editingId, setEditingId] = useState<string | null>(null)
     const [form, setForm] = useState<PayrollForm>(emptyForm)
     const [employeeSearch, setEmployeeSearch] = useState('')
 
@@ -60,7 +60,7 @@ export default function PayrollPage() {
     })
 
     const toRequest = (values: PayrollForm): PayrollRequest => ({
-        employeeId: Number(values.employeeId),
+        employeePublicId: values.employeePublicId,
         payrollMonth: values.payrollMonth,
         houseAllowance: Number(values.houseAllowance || 0),
         transportAllowance: Number(values.transportAllowance || 0),
@@ -78,7 +78,7 @@ export default function PayrollPage() {
     }
 
     const saveMutation = useMutation({
-        mutationFn: ({ id, values }: { id: number | null; values: PayrollForm }) => {
+        mutationFn: ({ id, values }: { id: string | null; values: PayrollForm }) => {
             const request = toRequest(values)
             return id === null ? payrollApi.create(request) : payrollApi.update(id, request)
         },
@@ -100,10 +100,11 @@ export default function PayrollPage() {
     })
 
     const startEdit = (record: NonNullable<typeof data>['content'][number]) => {
-        setEditingId(record.id)
+        if (!record.publicId || !record.employeePublicId) return
+        setEditingId(record.publicId)
         setEmployeeSearch(record.employeeName)
         setForm({
-            employeeId: String(record.employeeId),
+            employeePublicId: record.employeePublicId ?? '',
             payrollMonth: record.payrollMonth,
             houseAllowance: String(record.houseAllowance),
             transportAllowance: String(record.transportAllowance),
@@ -149,7 +150,7 @@ export default function PayrollPage() {
                             </label>
                             <label>
                                 <span>Employee</span>
-                                <select required value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} style={inputStyle}>
+                                <select required value={form.employeePublicId} onChange={(e) => setForm({ ...form, employeePublicId: e.target.value })} style={inputStyle}>
                                     <option value="">Select employee</option>
                                     {employeesData?.content.map((employee) => (
                                         <option key={employee.id} value={employee.id}>
@@ -195,7 +196,7 @@ export default function PayrollPage() {
                             Basic salary is taken from the employee record. PAYE, NSSF, SHIF and Housing Levy are calculated automatically using Kenyan statutory rates for the selected payroll month.
                         </p>
                         <div style={{ display: 'flex', gap: '.5rem' }}>
-                            <Button type="submit" disabled={saveMutation.isPending || !employeesData?.content.length}>
+                            <Button type="submit" disabled={saveMutation.isPending || !form.employeePublicId}>
                                 {saveMutation.isPending ? 'Saving…' : editingId === null ? 'Generate Payroll' : 'Save Changes'}
                             </Button>
                             <Button type="button" variant="secondary" onClick={resetForm}>Cancel</Button>
@@ -215,7 +216,7 @@ export default function PayrollPage() {
                 ) : (
                     <Table head={['Employee', 'Month', 'Gross Pay', 'PAYE', 'Net Salary', 'Payslip', 'Actions']} empty="No payroll records.">
                         {data?.content.map((record) => (
-                            <tr key={record.id}>
+                            <tr key={record.publicId ?? record.id}>
                                 <Td><span style={{ fontWeight: 600 }}>{record.employeeName}</span></Td>
                                 <Td>{record.payrollMonth}</Td>
                                 <Td>{fmt(record.grossPay)}</Td>
@@ -228,14 +229,14 @@ export default function PayrollPage() {
                                 </Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                        <Button size="sm" variant="ghost" onClick={() => startEdit(record)}>Edit</Button>
+                                        <Button size="sm" variant="ghost" disabled={!record.publicId || !record.employeePublicId} onClick={() => startEdit(record)}>Edit</Button>
                                         <Button
                                             size="sm"
                                             variant="danger"
-                                            disabled={deleteMutation.isPending}
+                                            disabled={deleteMutation.isPending || !record.publicId}
                                             onClick={() => {
                                                 if (window.confirm(`Delete payroll for ${record.employeeName} — ${record.payrollMonth}?`)) {
-                                                    deleteMutation.mutate(record.id)
+                                                    deleteMutation.mutate(record.publicId ?? '')
                                                 }
                                             }}
                                         >
