@@ -107,6 +107,15 @@ export default function AccessManagementPanel() {
         onError: () => toast.error('Unable to update access assignments.'),
     })
 
+    const deleteBundleMutation = useMutation({
+        mutationFn: accessApi.deleteBundle,
+        onSuccess: async () => {
+            toast.success('Access bundle deleted.')
+            await refreshAccess()
+        },
+        onError: () => toast.error('Bundle is still assigned to a role or cannot be deleted.'),
+    })
+
     const roleMutation = useMutation({
         mutationFn: () => editingRoleId === null
             ? accessApi.createRole(roleForm)
@@ -118,6 +127,15 @@ export default function AccessManagementPanel() {
             await refreshAccess()
         },
         onError: () => toast.error('Unable to save role. Check its code and selected bundles.'),
+    })
+
+    const deleteRoleMutation = useMutation({
+        mutationFn: accessApi.deleteRole,
+        onSuccess: async () => {
+            toast.success('Custom role deleted.')
+            await refreshAccess()
+        },
+        onError: () => toast.error('Role is still assigned to a user or cannot be deleted.'),
     })
 
     const editBundle = (bundle: (typeof bundles)[number]) => {
@@ -209,7 +227,14 @@ export default function AccessManagementPanel() {
                                 <strong>{bundle.name}</strong> <code style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{bundle.code}</code>
                                 <div style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{bundle.permissionCodes.length} permissions · {bundle.description ?? 'No description'}</div>
                             </div>
-                            {bundle.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editBundle(bundle)}>Edit</Button>}
+                            {bundle.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <div style={{ display: 'flex', gap: '.4rem' }}>
+                                <Button size="sm" variant="secondary" onClick={() => editBundle(bundle)}>Edit</Button>
+                                <Button size="sm" variant="danger" disabled={deleteBundleMutation.isPending} onClick={() => {
+                                    if (window.confirm(`Delete access bundle ${bundle.name}? It must not be assigned to any role.`)) {
+                                        deleteBundleMutation.mutate(bundle.id)
+                                    }
+                                }}>Delete</Button>
+                            </div>}
                         </div>
                     ))}
                 </div>
@@ -249,7 +274,14 @@ export default function AccessManagementPanel() {
                                 <strong>{role.name}</strong> <code style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{role.code}</code>
                                 <div style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{role.bundleCodes.join(', ') || 'No bundles'} · {role.description ?? 'No description'}</div>
                             </div>
-                            {role.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editRole(role)}>Edit</Button>}
+                            {role.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <div style={{ display: 'flex', gap: '.4rem' }}>
+                                <Button size="sm" variant="secondary" onClick={() => editRole(role)}>Edit</Button>
+                                <Button size="sm" variant="danger" disabled={deleteRoleMutation.isPending} onClick={() => {
+                                    if (window.confirm(`Delete custom role ${role.name}? It must not be assigned to any user.`)) {
+                                        deleteRoleMutation.mutate(role.id)
+                                    }
+                                }}>Delete</Button>
+                            </div>}
                         </div>
                     ))}
                 </div>
