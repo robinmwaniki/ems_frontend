@@ -40,7 +40,7 @@ export default function UsersPage() {
     const currentUser = useAuthStore((state) => state.user)
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
-    const [editingId, setEditingId] = useState<number | null>(null)
+    const [editingId, setEditingId] = useState<string | null>(null)
     const [form, setForm] = useState<UserForm>(emptyForm)
     const [activeTab, setActiveTab] = useState<'users' | 'access'>('users')
 
@@ -61,7 +61,7 @@ export default function UsersPage() {
     }
 
     const saveMutation = useMutation({
-        mutationFn: ({ id, values }: { id: number | null; values: UserForm }) => {
+        mutationFn: ({ id, values }: { id: string | null; values: UserForm }) => {
             const request = {
                 employeeId: Number(values.employeeId),
                 username: values.username.trim(),
@@ -79,7 +79,7 @@ export default function UsersPage() {
     })
 
     const statusMutation = useMutation({
-        mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) =>
+        mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
             enabled ? usersApi.enable(id) : usersApi.disable(id),
         onSuccess: async (_, variables) => {
             toast.success(variables.enabled ? 'User account enabled.' : 'User account disabled.')
@@ -98,7 +98,8 @@ export default function UsersPage() {
     })
 
     const startEdit = (user: User) => {
-        setEditingId(user.id)
+        if (!user.publicId) return
+        setEditingId(user.publicId)
         setForm({
             employeeId: String(user.employeeId ?? ''),
             username: user.username,
@@ -191,7 +192,7 @@ export default function UsersPage() {
                         {data?.content.map((user) => {
                             const isCurrentUser = currentUser?.username === user.username
                             return (
-                                <tr key={user.id}>
+                                <tr key={user.publicId ?? user.id}>
                                     <Td><span style={{ fontWeight: 600 }}>{user.username}</span></Td>
                                     <Td>{user.employeeName ?? '—'}</Td>
                                     <Td>
@@ -206,24 +207,24 @@ export default function UsersPage() {
                                     </Td>
                                     <Td>
                                         <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                            <Button variant="ghost" size="sm" disabled={isCurrentUser} onClick={() => startEdit(user)}>Edit</Button>
+                                            <Button variant="ghost" size="sm" disabled={isCurrentUser || !user.publicId} onClick={() => startEdit(user)}>Edit</Button>
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
-                                                disabled={statusMutation.isPending || isCurrentUser}
+                                                disabled={statusMutation.isPending || isCurrentUser || !user.publicId}
                                                 title={isCurrentUser ? 'You cannot disable your own account.' : undefined}
-                                                onClick={() => statusMutation.mutate({ id: user.id, enabled: !user.enabled })}
+                                                onClick={() => user.publicId && statusMutation.mutate({ id: user.publicId, enabled: !user.enabled })}
                                             >
                                                 {user.enabled ? 'Disable' : 'Enable'}
                                             </Button>
                                             <Button
                                                 variant="danger"
                                                 size="sm"
-                                                disabled={deleteMutation.isPending || isCurrentUser}
+                                                disabled={deleteMutation.isPending || isCurrentUser || !user.publicId}
                                                 title={isCurrentUser ? 'You cannot delete your own account.' : undefined}
                                                 onClick={() => {
                                                     if (window.confirm(`Delete account for ${user.username}?`)) {
-                                                        deleteMutation.mutate(user.id)
+                                                        if (user.publicId) deleteMutation.mutate(user.publicId)
                                                     }
                                                 }}
                                             >

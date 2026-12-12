@@ -28,7 +28,7 @@ export default function DepartmentsPage() {
     const canUpdateDepartment = useAuthStore(state => state.hasPermission('department.update'))
     const canDeleteDepartment = useAuthStore(state => state.hasPermission('department.delete'))
     const [form, setForm] = useState<DepartmentForm>(emptyForm)
-    const [editingId, setEditingId] = useState<number | null>(null)
+    const [editingId, setEditingId] = useState<string | null>(null)
     const [showForm, setShowForm] = useState(false)
 
     const { data, isLoading, isError } = useQuery({
@@ -37,7 +37,7 @@ export default function DepartmentsPage() {
     })
 
     const saveMutation = useMutation({
-        mutationFn: (values: DepartmentForm & { id: number | null }) =>
+        mutationFn: (values: DepartmentForm & { id: string | null }) =>
             values.id === null
                 ? departmentsApi.create({ name: values.name.trim(), code: values.code.trim() })
                 : departmentsApi.update(values.id, { name: values.name.trim(), code: values.code.trim() }),
@@ -67,8 +67,9 @@ export default function DepartmentsPage() {
     }
 
     const startEdit = (department: NonNullable<typeof data>[number]) => {
+        if (!department.publicId) return
         setForm({ name: department.name, code: department.code })
-        setEditingId(department.id)
+        setEditingId(department.publicId)
         setShowForm(true)
     }
 
@@ -120,20 +121,20 @@ export default function DepartmentsPage() {
                 ) : (
                     <Table head={['ID', 'Name', 'Code', 'Actions']} empty="No departments.">
                         {data?.map((department) => (
-                            <tr key={department.id}>
+                            <tr key={department.publicId ?? department.id}>
                                 <Td>{department.id}</Td>
                                 <Td><span style={{ fontWeight: 600 }}>{department.name}</span></Td>
                                 <Td>{department.code}</Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem' }}>
-                                        {canUpdateDepartment && <Button variant="ghost" size="sm" onClick={() => startEdit(department)}>Edit</Button>}
+                                        {canUpdateDepartment && <Button variant="ghost" size="sm" disabled={!department.publicId} onClick={() => startEdit(department)}>Edit</Button>}
                                         {canDeleteDepartment && <Button
                                             variant="danger"
                                             size="sm"
-                                            disabled={deleteMutation.isPending}
+                                            disabled={deleteMutation.isPending || !department.publicId}
                                             onClick={() => {
                                                 if (window.confirm('Delete this department?')) {
-                                                    deleteMutation.mutate(department.id)
+                                                    if (department.publicId) deleteMutation.mutate(department.publicId)
                                                 }
                                             }}
                                         >
