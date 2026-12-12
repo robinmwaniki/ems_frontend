@@ -103,7 +103,7 @@ export default function AnnouncementsPage() {
             <PageHeader
                 title="Announcements"
                 subtitle="Create, edit and share company news."
-                action={<Button onClick={startCreate}>+ New Announcement</Button>}
+                action={canManageAnnouncements ? <Button onClick={startCreate}>+ New Announcement</Button> : undefined}
             />
 
             {showForm && canManageAnnouncements && (
