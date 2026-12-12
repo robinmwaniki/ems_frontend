@@ -4,7 +4,7 @@ export type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 export interface Page<T> { content:T[]; number:number; size:number; totalElements:number; totalPages:number; first:boolean; last:boolean }
 export interface ApiError { success:boolean; message:string; timestamp:string }
 export interface AuthResponse { accessToken:string; tokenType:string }
-export interface MeResponse { userId:number; username:string; role:Role; employeeId:number|null; firstName:string|null; lastName:string|null; profilePhoto:string|null }
+export interface MeResponse { userId:number; username:string; role:Role; permissions?:string[]; employeeId:number|null; firstName:string|null; lastName:string|null; profilePhoto:string|null }
 export interface Employee {
  id:number; firstName:string; lastName:string; email:string; phoneNumber:string; salary:number; hireDate:string;
  departmentId:number; departmentName:string; profilePhoto:string|null; kraPin:string|null; nssfNumber:string|null; shaNumber:string|null
