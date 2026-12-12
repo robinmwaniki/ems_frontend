@@ -147,7 +147,7 @@ export default function AccessManagementPanel() {
                     </div>
                     <Badge variant="info">{bundles.length} bundles</Badge>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, .8fr) minmax(280px, 1.2fr)', gap: '1rem', marginTop: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1rem', marginTop: '1rem' }}>
                     <form onSubmit={event => { event.preventDefault(); bundleMutation.mutate() }} style={{ display: 'grid', gap: '.7rem', alignContent: 'start' }}>
                         <h3 style={{ margin: 0, fontSize: '.95rem' }}>{editingBundleId === null ? 'Create bundle' : 'Edit custom bundle'}</h3>
                         <input aria-label="Bundle code" required pattern="[A-Z][A-Z0-9_]{2,79}" placeholder="BUNDLE_CODE" value={bundleForm.code} disabled={editingBundleId !== null} onChange={event => setBundleForm({ ...bundleForm, code: event.target.value.toUpperCase() })} style={inputStyle} />
@@ -205,7 +205,7 @@ export default function AccessManagementPanel() {
                         <legend style={{ padding: '0 .3rem', fontSize: '.85rem' }}>Bundles ({roleForm.bundleIds.length} selected)</legend>
                         {bundles.map(bundle => (
                             <label key={bundle.id} style={{ display: 'flex', alignItems: 'center', gap: '.4rem', fontSize: '.85rem' }}>
-                                <input type="checkbox" checked={roleForm.bundleIds.includes(bundle.id)} onChange={() => toggleBundle(bundle.id)} />
+                                <input type="checkbox" checked={roleForm.bundleIds.includes(bundle.id)} disabled={bundle.code === 'ADMINISTRATOR_FULL_ACCESS'} onChange={() => toggleBundle(bundle.id)} />
                                 {bundle.name} {bundle.code === 'ADMINISTRATOR_FULL_ACCESS' && '(reserved)'}
                             </label>
                         ))}
