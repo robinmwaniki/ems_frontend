@@ -9,6 +9,7 @@ import Table, { Td } from '@/components/Table'
 import Pager from '@/components/Pager'
 import Button from '@/components/Button'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '@/store/auth'
 
 interface ReviewForm {
     employeePublicId: string
@@ -38,6 +39,9 @@ const inputStyle = {
 
 export default function PerformancePage() {
     const qc = useQueryClient()
+    const canCreatePerformance = useAuthStore(state => state.hasPermission('performance.create'))
+    const canUpdatePerformance = useAuthStore(state => state.hasPermission('performance.update'))
+    const canDeletePerformance = useAuthStore(state => state.hasPermission('performance.delete'))
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<string | null>(null)
@@ -109,10 +113,10 @@ export default function PerformancePage() {
             <PageHeader
                 title="Performance"
                 subtitle="Create, edit and maintain employee performance reviews."
-                action={<Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ New Review</Button>}
+                action={canCreatePerformance ? <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ New Review</Button> : undefined}
             />
 
-            {showForm && (
+            {showForm && (canCreatePerformance || canUpdatePerformance) && (
                 <Card style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
                     <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
                         {editingId === null ? 'New Performance Review' : 'Edit Performance Review'}
@@ -197,7 +201,7 @@ export default function PerformancePage() {
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
                                         <Button variant="ghost" size="sm" disabled={!review.publicId || !review.employeePublicId} onClick={() => startEdit(review)}>Edit</Button>
-                                        <Button
+                                        {canDeletePerformance && <Button
                                             variant="danger"
                                             size="sm"
                                             disabled={deleteMutation.isPending || !review.publicId}
@@ -208,7 +212,7 @@ export default function PerformancePage() {
                                             }}
                                         >
                                             Delete
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 </Td>
                             </tr>
