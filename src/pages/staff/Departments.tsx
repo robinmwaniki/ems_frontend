@@ -134,7 +134,7 @@ export default function DepartmentsPage() {
                                             disabled={deleteMutation.isPending || !department.publicId}
                                             onClick={() => {
                                                 if (window.confirm('Delete this department?')) {
-                                                    department.publicId && deleteMutation.mutate(department.publicId)
+                                                    if (department.publicId) deleteMutation.mutate(department.publicId)
                                                 }
                                             }}
                                         >
