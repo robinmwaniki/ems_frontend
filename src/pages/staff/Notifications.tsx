@@ -6,9 +6,11 @@ import PageHeader from '@/components/PageHeader'
 import Card from '@/components/Card'
 import Button from '@/components/Button'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '@/store/auth'
 
 export default function StaffNotificationsPage() {
     const queryClient = useQueryClient()
+    const canManageNotifications = useAuthStore(state => state.hasPermission('notification.manage'))
 
     const { data, isLoading, isError, refetch } = useQuery<Notification[]>({
         queryKey: ['staff-notifications'],
@@ -90,7 +92,7 @@ export default function StaffNotificationsPage() {
                                     color: 'var(--text)',
                                 }}>
                                     <span>{notification.title}</span>
-                                    {!notification.read && (
+                                    {canManageNotifications && !notification.read && (
                                         <span style={{
                                             borderRadius: 999,
                                             padding: '.15rem .55rem',
