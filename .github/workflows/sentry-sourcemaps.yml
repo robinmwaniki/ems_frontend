@@ -35,7 +35,7 @@ jobs:
       - name: Build normal production assets
         run: npm run build
         env:
-          VITE_API_URL: https://employment-management-system-49la.onrender.com
+          VITE_API_URL: https://ems-backend-vo1z.onrender.com
 
       - name: Ensure production assets do not contain source maps
         shell: bash
@@ -55,7 +55,7 @@ jobs:
           SENTRY_UPLOAD_SOURCEMAPS: 'true'
           VITE_APP_RELEASE: ${{ github.sha }}
           VITE_SENTRY_DSN: https://public@example.ingest.sentry.io/1
-          VITE_API_URL: https://employment-management-system-49la.onrender.com
+          VITE_API_URL: https://ems-backend-vo1z.onrender.com
 
       - name: Verify hidden maps and release metadata
         shell: bash
@@ -117,7 +117,7 @@ jobs:
           SENTRY_UPLOAD_SOURCEMAPS: 'true'
           VITE_APP_RELEASE: ${{ github.sha }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
-          VITE_API_URL: https://employment-management-system-49la.onrender.com
+          VITE_API_URL: https://ems-backend-vo1z.onrender.com
 
       - name: Install Sentry CLI
         if: steps.sentry-config.outputs.configured == 'true'
