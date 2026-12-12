@@ -1,6 +1,8 @@
 import { client } from './client'
 import type { Employee, Page } from '@/types/api'
 
+export type EmployeeRequest = Omit<Partial<Employee>, 'departmentId'> & { departmentPublicId: string }
+
 export const employeesApi = {
     list: (page = 0, size = 10, keyword?: string) => {
         const params = { page, size }
@@ -17,10 +19,10 @@ export const employeesApi = {
     get: (publicId: string) =>
         client.get<Employee>(`/api/employees/public/${publicId}`).then((r) => r.data),
 
-    create: (data: Partial<Employee>) =>
+    create: (data: EmployeeRequest) =>
         client.post<Employee>('/api/employees', data).then((r) => r.data),
 
-    update: (publicId: string, data: Partial<Employee>) =>
+    update: (publicId: string, data: EmployeeRequest) =>
         client.put<Employee>(`/api/employees/public/${publicId}`, data).then((r) => r.data),
 
     delete: (publicId: string) => client.delete(`/api/employees/public/${publicId}`),

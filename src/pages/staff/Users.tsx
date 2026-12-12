@@ -14,14 +14,14 @@ import Pager from '@/components/Pager'
 import toast from 'react-hot-toast'
 
 interface UserForm {
-    employeeId: string
+    employeePublicId: string
     username: string
     password: string
     role: Role
 }
 
 const emptyForm: UserForm = {
-    employeeId: '',
+    employeePublicId: '',
     username: '',
     password: '',
     role: 'ROLE_EMPLOYEE',
@@ -63,7 +63,7 @@ export default function UsersPage() {
     const saveMutation = useMutation({
         mutationFn: ({ id, values }: { id: string | null; values: UserForm }) => {
             const request = {
-                employeeId: Number(values.employeeId),
+                employeePublicId: values.employeePublicId,
                 username: values.username.trim(),
                 password: values.password || undefined,
                 role: values.role,
@@ -98,10 +98,10 @@ export default function UsersPage() {
     })
 
     const startEdit = (user: User) => {
-        if (!user.publicId) return
+        if (!user.publicId || !user.employeePublicId) return
         setEditingId(user.publicId)
         setForm({
-            employeeId: String(user.employeeId ?? ''),
+            employeePublicId: user.employeePublicId ?? '',
             username: user.username,
             password: '',
             role: user.role,
@@ -136,10 +136,10 @@ export default function UsersPage() {
                     >
                         <label>
                             <span>Employee</span>
-                            <select required value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} style={inputStyle}>
+                            <select required value={form.employeePublicId} onChange={(e) => setForm({ ...form, employeePublicId: e.target.value })} style={inputStyle}>
                                 <option value="">Select employee</option>
-                                {employeesData?.content.map((employee) => (
-                                    <option key={employee.id} value={employee.id}>
+                                {employeesData?.content.filter((employee) => employee.publicId).map((employee) => (
+                                    <option key={employee.publicId} value={employee.publicId}>
                                         {employee.firstName} {employee.lastName} — {employee.email}
                                     </option>
                                 ))}
@@ -170,7 +170,7 @@ export default function UsersPage() {
                             </select>
                         </label>
                         <div style={{ display: 'flex', gap: '.5rem' }}>
-                            <Button type="submit" disabled={saveMutation.isPending || !employeesData?.content.length}>
+                            <Button type="submit" disabled={saveMutation.isPending || !employeesData?.content.some((employee) => employee.publicId)}>
                                 {saveMutation.isPending ? 'Saving…' : 'Save Account'}
                             </Button>
                             <Button type="button" variant="secondary" onClick={resetForm}>Cancel</Button>
@@ -207,7 +207,7 @@ export default function UsersPage() {
                                     </Td>
                                     <Td>
                                         <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                            <Button variant="ghost" size="sm" disabled={isCurrentUser || !user.publicId} onClick={() => startEdit(user)}>Edit</Button>
+                                            <Button variant="ghost" size="sm" disabled={isCurrentUser || !user.publicId || !user.employeePublicId} onClick={() => startEdit(user)}>Edit</Button>
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
