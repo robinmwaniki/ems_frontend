@@ -21,7 +21,7 @@ export interface Payroll {
 export interface PerformanceReview { id:number; employeeId:number; employeeName:string; reviewDate:string; reviewer:string; rating:number; comments:string; goals:string }
 export interface Announcement { id:number; title:string; message:string; publishDate:string; expiryDate:string }
 export interface Notification { id:number; title:string; message:string; read:boolean; createdAt:string }
-export interface User { id:number; employeeId?:number; username:string; employeeName:string|null; role:Role; enabled:boolean }
+export interface User { id:number; publicId?:string; employeeId?:number; username:string; employeeName:string|null; role:Role; enabled:boolean }
 export interface SystemLog { id:number; username:string; role:string; action:string; description:string; createdAt:string }
 export interface DashboardStats { totalEmployees:number; totalDepartments:number; employeesHiredThisMonth:number; totalPayroll:number; highestSalary:number; lowestSalary:number; averageSalary:number }
 export interface CompanyProfile { companyName:string; kraPin:string|null; nssfEmployerNumber:string|null; shaEmployerNumber:string|null; address:string|null; phoneNumber:string|null; email:string|null }
@@ -33,3 +33,7 @@ export interface StatutoryRemittanceReport {
  employeeHousingLevyTotal:number; employerHousingLevyTotal:number; totalRemittance:number;
  obligations:StatutoryObligation[]; employees:StatutoryEmployeeLine[]
 }
+
+export interface Permission { code:string; domain:string; action:string; description:string }
+export interface AccessBundle { id:number; code:string; name:string; description:string|null; builtIn:boolean; permissionCodes:string[] }
+export interface AccessRole { id:number; code:string; name:string; description:string|null; builtIn:boolean; bundleIds:number[]; bundleCodes:string[] }

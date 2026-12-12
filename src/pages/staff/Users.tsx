@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { usersApi } from '@/api/users'
+import AccessManagementPanel from './AccessManagementPanel'
 import { employeesApi } from '@/api/employees'
 import { useAuthStore } from '@/store/auth'
 import type { Role, User } from '@/types/api'
@@ -41,6 +42,7 @@ export default function UsersPage() {
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<number | null>(null)
     const [form, setForm] = useState<UserForm>(emptyForm)
+    const [activeTab, setActiveTab] = useState<'users' | 'access'>('users')
 
     const { data, isLoading, isError, refetch } = useQuery({
         queryKey: ['users', page],
@@ -110,10 +112,15 @@ export default function UsersPage() {
         <div>
             <PageHeader
                 title="System Users"
-                subtitle="Create accounts and manage access to EMS."
-                action={<Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ Create User</Button>}
+                subtitle={activeTab === 'users' ? 'Create accounts and manage access to EMS.' : 'Configure permission bundles and custom access roles.'}
+                action={activeTab === 'users' ? <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ Create User</Button> : undefined}
             />
 
+            <div role="tablist" aria-label="User and access administration" style={{ display: 'flex', gap: '.5rem', marginBottom: '1rem' }}>
+                <button type="button" role="tab" aria-selected={activeTab === 'users'} onClick={() => setActiveTab('users')} style={{ padding: '.55rem .9rem', borderRadius: 9, border: '1px solid var(--border)', background: activeTab === 'users' ? 'var(--surface)' : 'transparent', fontWeight: 600 }}>User accounts</button>
+                <button type="button" role="tab" aria-selected={activeTab === 'access'} onClick={() => setActiveTab('access')} style={{ padding: '.55rem .9rem', borderRadius: 9, border: '1px solid var(--border)', background: activeTab === 'access' ? 'var(--surface)' : 'transparent', fontWeight: 600 }}>Roles & bundles</button>
+            </div>
+            {activeTab === 'access' ? <AccessManagementPanel /> : <>
             {showForm && (
                 <Card style={{ padding: '1.5rem', marginBottom: '1.5rem', maxWidth: 560 }}>
                     <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
@@ -231,6 +238,7 @@ export default function UsersPage() {
                 )}
             </Card>
             {data && <Pager page={page} totalPages={data.totalPages} onPage={setPage} />}
+            </>}
         </div>
     )
 }
