@@ -8,6 +8,7 @@ import Table, { Td } from '@/components/Table'
 import Pager from '@/components/Pager'
 import Button from '@/components/Button'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '@/store/auth'
 
 const inputStyle = {
     padding: '.65rem .9rem',
@@ -18,6 +19,7 @@ const inputStyle = {
 
 export default function AttendancePage() {
     const qc = useQueryClient()
+    const canManageAttendance = useAuthStore(state => state.hasPermission('attendance.manage'))
     const [page, setPage] = useState(0)
     const [employeePublicId, setEmployeePublicId] = useState('')
 
@@ -55,7 +57,7 @@ export default function AttendancePage() {
     return (
         <div>
             <PageHeader title="Attendance" subtitle="Record employee check-ins and check-outs." />
-            <Card style={{ padding: '1.25rem', marginBottom: '1.25rem' }}>
+            {canManageAttendance && <Card style={{ padding: '1.25rem', marginBottom: '1.25rem' }}>
                 <div style={{ display: 'flex', gap: '.75rem', flexWrap: 'wrap', alignItems: 'end' }}>
                     <label style={{ display: 'grid', gap: '.35rem', minWidth: 260 }}>
                         <span style={{ fontSize: '.85rem', fontWeight: 600 }}>Employee</span>
@@ -82,7 +84,7 @@ export default function AttendancePage() {
                         {checkOutMutation.isPending ? 'Checking out…' : 'Check Out'}
                     </Button>
                 </div>
-            </Card>
+            </Card>}
             <Card>
                 {isLoading ? (
                     <p style={{ padding: '2rem', textAlign: 'center' }}>Loading attendance…</p>
