@@ -1,7 +1,9 @@
 import { client } from './client'
 import type { Employee, Page } from '@/types/api'
 
-export type EmployeeRequest = Omit<Partial<Employee>, 'departmentId'> & { departmentPublicId: string }\n\nexport const employeesApi = {
+export type EmployeeRequest = Omit<Partial<Employee>, 'departmentId'> & { departmentPublicId: string }
+
+export const employeesApi = {
     list: (page = 0, size = 10, keyword?: string) => {
         const params = { page, size }
 
