@@ -8,6 +8,7 @@ import Button from '@/components/Button'
 import Table, { Td } from '@/components/Table'
 import Pager from '@/components/Pager'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '@/store/auth'
 
 interface PayrollForm {
     employeePublicId: string
@@ -43,6 +44,8 @@ const inputStyle = {
 
 export default function PayrollPage() {
     const qc = useQueryClient()
+    const canGeneratePayroll = useAuthStore(state => state.hasPermission('payroll.generate'))
+    const canManagePayroll = useAuthStore(state => state.hasPermission('payroll.manage'))
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<string | null>(null)
@@ -128,10 +131,10 @@ export default function PayrollPage() {
             <PageHeader
                 title="Payroll"
                 subtitle="Generate and maintain monthly payroll records."
-                action={<Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ Generate Payroll</Button>}
+                action={canGeneratePayroll ? <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ Generate Payroll</Button> : undefined}
             />
 
-            {showForm && (
+            {showForm && (canGeneratePayroll || canManagePayroll) && (
                 <Card style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
                     <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
                         {editingId === null ? 'Generate Payroll' : 'Edit Payroll'}
@@ -229,8 +232,8 @@ export default function PayrollPage() {
                                 </Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                        <Button size="sm" variant="ghost" disabled={!record.publicId || !record.employeePublicId} onClick={() => startEdit(record)}>Edit</Button>
-                                        <Button
+                                        {canManagePayroll && <Button size="sm" variant="ghost" disabled={!record.publicId || !record.employeePublicId} onClick={() => startEdit(record)}>Edit</Button>}
+                                        {canManagePayroll && <Button
                                             size="sm"
                                             variant="danger"
                                             disabled={deleteMutation.isPending || !record.publicId}
@@ -241,7 +244,7 @@ export default function PayrollPage() {
                                             }}
                                         >
                                             Delete
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 </Td>
                             </tr>

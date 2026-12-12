@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import StaffNotificationsPage from './Notifications'
 import type { Notification } from '@/types/api'
+import { makeUser } from '@/test/fixtures'
+import { useAuthStore } from '@/store/auth'
 
 const api = vi.hoisted(() => ({
     list: vi.fn(),
@@ -60,6 +62,12 @@ function renderPage() {
 
 describe('StaffNotificationsPage', () => {
     beforeEach(() => {
+        useAuthStore.setState({
+            token: 'test-token',
+            user: makeUser('ROLE_HR_MANAGER', {
+                permissions: ['notification.read', 'notification.manage'],
+            }),
+        })
         notifications = initialNotifications.map((notification) => ({ ...notification }))
         vi.clearAllMocks()
 
