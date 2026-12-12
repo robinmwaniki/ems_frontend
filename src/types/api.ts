@@ -9,7 +9,7 @@ export interface Employee {
  id:number; publicId?:string; firstName:string; lastName:string; email:string; phoneNumber:string; salary:number; hireDate:string;
  departmentId:number; departmentName:string; profilePhoto:string|null; kraPin:string|null; nssfNumber:string|null; shaNumber:string|null
 }
-export interface Department { id:number; name:string; code:string }
+export interface Department { id:number; publicId?:string; name:string; code:string }
 export interface Leave { id:number; publicId?:string; employeePublicId?:string; employeeId:number; employeeName:string; leaveType:LeaveType; startDate:string; endDate:string; reason:string; status:LeaveStatus; appliedDate:string }
 export interface Attendance { id:number; publicId?:string; employeePublicId?:string; employeeId:number; employeeName:string; attendanceDate:string; checkInTime:string|null; checkOutTime:string|null; workingHours:string|null; late:boolean; overtime:boolean; status?:string }
 export interface Payroll {
