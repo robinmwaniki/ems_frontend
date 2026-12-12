@@ -57,7 +57,7 @@ export default function LeavePage() {
                         empty="No leave requests."
                     >
                         {data?.content.map((l) => (
-                            <tr key={l.id}>
+                            <tr key={l.publicId ?? l.id}>
                                 <Td>
                                     <span style={{ fontWeight: 600 }}>{l.employeeName}</span>
                                 </Td>
@@ -74,16 +74,16 @@ export default function LeavePage() {
                                         <div style={{ display: 'flex', gap: '.4rem' }}>
                                             <Button
                                                 size="sm"
-                                                onClick={() => approveMutation.mutate(l.id)}
-                                                disabled={approveMutation.isPending}
+                                                onClick={() => approveMutation.mutate(l.publicId ?? '')}
+                                                disabled={approveMutation.isPending || !l.publicId}
                                             >
                                                 ✔ Approve
                                             </Button>
                                             <Button
                                                 variant="danger"
                                                 size="sm"
-                                                onClick={() => rejectMutation.mutate(l.id)}
-                                                disabled={rejectMutation.isPending}
+                                                onClick={() => rejectMutation.mutate(l.publicId ?? '')}
+                                                disabled={rejectMutation.isPending || !l.publicId}
                                             >
                                                 ✖ Reject
                                             </Button>
