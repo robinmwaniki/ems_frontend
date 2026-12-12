@@ -1,125 +1,77 @@
+import { useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
+import ThemeToggle from '@/components/ThemeToggle'
+import NavIcon, { type NavIconName } from '@/components/NavIcon'
+import styles from './Layout.module.css'
 
-
-const nav = [
-    { to: '/employee/dashboard', icon: '⚡', label: 'Dashboard' },
-    { to: '/employee/profile', icon: '👤', label: 'My Profile' },
-    { to: '/employee/leave', icon: '✈️', label: 'My Leave' },
-    { to: '/employee/attendance', icon: '🕐', label: 'Attendance' },
-    { to: '/employee/payroll', icon: '💰', label: 'My Payroll' },
-    { to: '/employee/notifications', icon: '🔔', label: 'Notifications' },
-    { to: '/employee/change-password', icon: '🔒', label: 'Change Password' },
+type NavItem = { to: string; icon: NavIconName; label: string; permission?: string }
+const sections: { title: string; items: NavItem[] }[] = [
+  { title: 'Overview', items: [{ to: '/employee/dashboard', icon: 'dashboard', label: 'Dashboard' }] },
+  { title: 'My workspace', items: [
+    { to: '/employee/profile', icon: 'user', label: 'My Profile', permission: 'employee.self.read' },
+    { to: '/employee/leave', icon: 'calendar', label: 'My Leave', permission: 'leave.self.read' },
+    { to: '/employee/attendance', icon: 'clock', label: 'Attendance', permission: 'attendance.self.read' },
+    { to: '/employee/payroll', icon: 'wallet', label: 'My Payroll', permission: 'payroll.self.read' },
+  ] },
+  { title: 'Updates', items: [
+    { to: '/employee/notifications', icon: 'bell', label: 'Notifications', permission: 'notification.read' },
+    { to: '/employee/announcements', icon: 'megaphone', label: 'Announcements', permission: 'announcement.read' },
+    { to: '/employee/performance', icon: 'chart', label: 'My Performance', permission: 'performance.read' },
+  ] },
+  { title: 'Account', items: [{ to: '/employee/change-password', icon: 'key', label: 'Change Password' }] },
 ]
 
 export default function EmployeeLayout() {
-    const { user, clearAuth } = useAuthStore()
-    const navigate = useNavigate()
+  const user = useAuthStore(state => state.user)
+  const clearAuth = useAuthStore(state => state.clearAuth)
+  const hasPermission = useAuthStore(state => state.hasPermission)
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+  const handleLogout = () => { clearAuth(); navigate('/login') }
+  const visibleSections = sections.map(section => ({
+    ...section,
+    items: section.items.filter(item => !item.permission || hasPermission(item.permission)),
+  })).filter(section => section.items.length > 0)
 
-    const handleLogout = () => {
-        clearAuth()
-        navigate('/login')
-    }
-
-    return (
-        <div
-            style={{
-                display: 'grid',
-                gridTemplateColumns: 'var(--sidebar-w) 1fr',
-                minHeight: '100vh',
-            }}
-        >
-            <aside
-                style={{
-                    background: 'linear-gradient(180deg,#0f172a,#111c36)',
-                    color: '#cbd5e1',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    padding: '1.5rem .75rem',
-                    gap: '.25rem',
-                    position: 'fixed',
-                    top: 0,
-                    bottom: 0,
-                    width: 'var(--sidebar-w)',
-                    overflowY: 'auto',
-                }}
-            >
-                <div
-                    style={{
-                        color: '#fff',
-                        fontWeight: 700,
-                        fontSize: '1.1rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '.75rem',
-                        padding: '.5rem .85rem 1.25rem',
-                    }}
-                >
-          <span
-              style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  background: 'linear-gradient(135deg,#6366f1,#4338ca)',
-                  display: 'grid',
-                  placeItems: 'center',
-              }}
-          >
-            👥
-          </span>
-                    EMS
-                </div>
-
-                {nav.map((item) => (
-                    <NavLink
-                        key={item.to}
-                        to={item.to}
-                        style={({ isActive }) => ({
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '.8rem',
-                            padding: '.65rem .85rem',
-                            borderRadius: 10,
-                            color: isActive ? '#fff' : '#cbd5e1',
-                            background: isActive
-                                ? 'rgba(99,102,241,.24)'
-                                : 'transparent',
-                            fontSize: '.9rem',
-                            fontWeight: 500,
-                            transition: 'background .15s',
-                        })}
-                    >
-                        <span>{item.icon}</span>
-                        <span>{item.label}</span>
-                    </NavLink>
-                ))}
-
-                <div style={{ marginTop: 'auto', borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: '1rem' }}>
-                    <div style={{ color: '#fff', padding: '.5rem .85rem', fontSize: '.9rem' }}>
-                        {user?.firstName ?? user?.username}
-                    </div>
-                    <button
-                        onClick={handleLogout}
-                        style={{
-                            width: '100%',
-                            padding: '.65rem .85rem',
-                            borderRadius: 10,
-                            border: 0,
-                            background: 'none',
-                            color: '#fca5a5',
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            fontSize: '.9rem',
-                        }}
-                    >
-                        Sign out
-                    </button>
-                </div>
-            </aside>
-
-            <main style={{ marginLeft: 'var(--sidebar-w)', padding: '2rem' }}>
-                <Outlet />
-            </main>
+  return (
+    <div className={styles.shell}>
+      {menuOpen && <button className={styles.backdrop} aria-label="Close navigation" onClick={closeMenu} />}
+      <aside className={[styles.sidebar, menuOpen ? styles.sidebarOpen : ''].join(' ')}>
+        <div className={styles.brand}>
+          <img className={styles.brandLogo} src="/data-integrated.svg" alt="Data Integrated" />
+          <span className={styles.brandCaption}>EMPLOYEE PORTAL</span>
         </div>
-    )
+        <nav className={styles.nav} aria-label="Employee navigation">
+          {visibleSections.map(section => (
+            <div className={styles.navSection} key={section.title}>
+              <h2 className={styles.navSectionTitle}>{section.title}</h2>
+              {section.items.map(item => (
+                <NavLink key={item.to} to={item.to} onClick={closeMenu} className={({ isActive }) => [styles.navLink, isActive ? styles.active : ''].join(' ')}>
+                  <span className={styles.navIcon}><NavIcon name={item.icon} /></span><span className={styles.navLabel}>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className={styles.sidebarFooter}>
+          <div className={styles.sidebarTools}><ThemeToggle /><span>Appearance</span></div>
+          <div className={styles.userChip}>
+            <span className={styles.avatar}>{user?.firstName?.charAt(0).toUpperCase() ?? user?.username?.charAt(0).toUpperCase() ?? 'U'}</span>
+            <span className={styles.userDetails}><strong>{user?.firstName ?? user?.username}</strong><small>Employee account</small></span>
+          </div>
+          <button className={styles.logoutBtn} onClick={handleLogout}><NavIcon name="log-out" />Sign out</button>
+        </div>
+      </aside>
+      <main className={styles.content}>
+        <header className={styles.mobileHeader}>
+          <button className={styles.mobileMenuButton} onClick={() => setMenuOpen(true)} aria-label="Open navigation">☰</button>
+          <img className={styles.mobileBrandLogo} src="/data-integrated.svg" alt="Data Integrated" />
+          <ThemeToggle />
+        </header>
+        <Outlet />
+      </main>
+    </div>
+  )
 }

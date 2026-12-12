@@ -1,0 +1,44 @@
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { makeUser } from '@/test/fixtures'
+import { useAuthStore } from '@/store/auth'
+import RequirePermission from './RequirePermission'
+
+function renderGuard(role: 'ROLE_ADMIN' | 'ROLE_HR_MANAGER' | 'ROLE_EMPLOYEE', permissions: string[]) {
+    useAuthStore.setState({
+        token: 'test-token',
+        user: makeUser(role, { permissions }),
+    })
+
+    return render(
+        <MemoryRouter initialEntries={['/protected']}>
+            <Routes>
+                <Route path="/protected" element={<RequirePermission permission="payroll.read"><p>Payroll content</p></RequirePermission>} />
+                <Route path="/dashboard" element={<p>Staff dashboard</p>} />
+                <Route path="/employee/dashboard" element={<p>Employee dashboard</p>} />
+            </Routes>
+        </MemoryRouter>,
+    )
+}
+
+describe('RequirePermission', () => {
+    beforeEach(() => useAuthStore.setState({ token: null, user: null }))
+
+    it('renders protected content when the permission is present', () => {
+        renderGuard('ROLE_HR_MANAGER', ['payroll.read'])
+        expect(screen.getByText('Payroll content')).toBeInTheDocument()
+    })
+
+    it('redirects staff without the permission to the staff dashboard', () => {
+        renderGuard('ROLE_HR_MANAGER', ['employee.read'])
+        expect(screen.getByText('Staff dashboard')).toBeInTheDocument()
+        expect(screen.queryByText('Payroll content')).not.toBeInTheDocument()
+    })
+
+    it('redirects employees without the permission to their dashboard', () => {
+        renderGuard('ROLE_EMPLOYEE', [])
+        expect(screen.getByText('Employee dashboard')).toBeInTheDocument()
+        expect(screen.queryByText('Payroll content')).not.toBeInTheDocument()
+    })
+})

@@ -1,11 +1,9 @@
-
 import axios from 'axios'
 import toast from 'react-hot-toast'
-
-const BASE_URL = import.meta.env.VITE_API_URL ?? ''
+import { useAuthStore } from '@/store/auth'
 
 export const client = axios.create({
-    baseURL: BASE_URL,
+    baseURL: import.meta.env.VITE_API_URL ?? '',
     headers: {
         'Content-Type': 'application/json',
     },
@@ -66,11 +64,9 @@ client.interceptors.response.use(
         const isLoginRequest = /\/api\/auth\/login(?:\?|$)/.test(requestUrl)
 
         if (status === 401 && !isLoginRequest) {
-            sessionStorage.removeItem('token')
-
-            if (window.location.pathname !== '/login') {
-                window.location.replace('/login')
-            }
+            // Clear both persisted and in-memory credentials. RequireAuth
+            // observes the store change and redirects without a page reload.
+            useAuthStore.getState().clearAuth()
         } else if (status !== 403 && !isLoginRequest) {
             toast.error(message)
         }

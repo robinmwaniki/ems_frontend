@@ -2,24 +2,30 @@ import { client } from './client'
 import type { Employee, Page } from '@/types/api'
 
 export const employeesApi = {
-    list: (page = 0, size = 10, keyword?: string) =>
-        client
-            .get<Page<Employee>>('/api/employees', {
-                params: { page, size, ...(keyword ? { keyword } : {}) },
-            })
-            .then((r) => r.data),
+    list: (page = 0, size = 10, keyword?: string) => {
+        const params = { page, size }
 
-    get: (id: number) =>
-        client.get<Employee>(`/api/employees/${id}`).then((r) => r.data),
+        const request = keyword
+            ? client.get<Page<Employee>>('/api/employees/search', {
+                  params: { ...params, keyword },
+              })
+            : client.get<Page<Employee>>('/api/employees', { params })
+
+        return request.then((r) => r.data)
+    },
+
+    get: (publicId: string) =>
+        client.get<Employee>(`/api/employees/public/${publicId}`).then((r) => r.data),
 
     create: (data: Partial<Employee>) =>
         client.post<Employee>('/api/employees', data).then((r) => r.data),
 
-    update: (id: number, data: Partial<Employee>) =>
-        client.put<Employee>(`/api/employees/${id}`, data).then((r) => r.data),
+    update: (publicId: string, data: Partial<Employee>) =>
+        client.put<Employee>(`/api/employees/public/${publicId}`, data).then((r) => r.data),
 
-    delete: (id: number) => client.delete(`/api/employees/${id}`),
+    delete: (publicId: string) => client.delete(`/api/employees/public/${publicId}`),
 
+    // Photo endpoints remain numeric until the backend exposes UUID media routes.
     uploadPhoto: (id: number, file: File) => {
         const form = new FormData()
         form.append('file', file)
@@ -28,6 +34,6 @@ export const employeesApi = {
         })
     },
 
-    photoUrl: (id: number, version?: string | null) =>
-        `${import.meta.env.VITE_API_URL ?? ''}/photos/employee/${id}${version ? `?v=${version}` : ''}`,
+    photoPath: (id: number, version?: string | null) =>
+        `/api/employees/${id}/photo${version ? `?v=${encodeURIComponent(version)}` : ''}`,
 }

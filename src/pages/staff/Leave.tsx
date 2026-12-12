@@ -9,6 +9,7 @@ import Table, { Td } from '@/components/Table'
 import Pager from '@/components/Pager'
 import toast from 'react-hot-toast'
 import type { LeaveStatus } from '@/types/api'
+import { useAuthStore } from '@/store/auth'
 
 const statusVariant = (s: LeaveStatus) => {
     if (s === 'APPROVED') return 'success'
@@ -19,6 +20,7 @@ const statusVariant = (s: LeaveStatus) => {
 
 export default function LeavePage() {
     const qc = useQueryClient()
+    const canApproveLeave = useAuthStore(state => state.hasPermission('leave.approve'))
     const [page, setPage] = useState(0)
 
     const { data, isLoading } = useQuery({
@@ -57,7 +59,7 @@ export default function LeavePage() {
                         empty="No leave requests."
                     >
                         {data?.content.map((l) => (
-                            <tr key={l.id}>
+                            <tr key={l.publicId ?? l.id}>
                                 <Td>
                                     <span style={{ fontWeight: 600 }}>{l.employeeName}</span>
                                 </Td>
@@ -70,20 +72,20 @@ export default function LeavePage() {
                                     </Badge>
                                 </Td>
                                 <Td>
-                                    {l.status === 'PENDING' && (
+                                    {canApproveLeave && l.status === 'PENDING' && (
                                         <div style={{ display: 'flex', gap: '.4rem' }}>
                                             <Button
                                                 size="sm"
-                                                onClick={() => approveMutation.mutate(l.id)}
-                                                disabled={approveMutation.isPending}
+                                                onClick={() => approveMutation.mutate(l.publicId ?? '')}
+                                                disabled={approveMutation.isPending || !l.publicId}
                                             >
                                                 ✔ Approve
                                             </Button>
                                             <Button
                                                 variant="danger"
                                                 size="sm"
-                                                onClick={() => rejectMutation.mutate(l.id)}
-                                                disabled={rejectMutation.isPending}
+                                                onClick={() => rejectMutation.mutate(l.publicId ?? '')}
+                                                disabled={rejectMutation.isPending || !l.publicId}
                                             >
                                                 ✖ Reject
                                             </Button>
