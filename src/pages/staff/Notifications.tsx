@@ -41,7 +41,7 @@ export default function StaffNotificationsPage() {
             <PageHeader
                 title="Notifications"
                 subtitle={`${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
-                action={
+                action={canManageNotifications ? (
                     <Button
                         variant="secondary"
                         onClick={() => markAllMutation.mutate()}
@@ -49,7 +49,7 @@ export default function StaffNotificationsPage() {
                     >
                         {markAllMutation.isPending ? 'Updating…' : 'Mark All Read'}
                     </Button>
-                }
+                ) : undefined}
             />
 
             <Card>
