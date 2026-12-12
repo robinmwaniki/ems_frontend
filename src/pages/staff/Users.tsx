@@ -207,7 +207,7 @@ export default function UsersPage() {
                                     </Td>
                                     <Td>
                                         <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-                                            <Button variant="ghost" size="sm" disabled={isCurrentUser || !user.publicId} onClick={() => startEdit(user)}>Edit</Button>
+                                            <Button variant="ghost" size="sm" disabled={isCurrentUser || !user.publicId || !user.employeePublicId} onClick={() => startEdit(user)}>Edit</Button>
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
