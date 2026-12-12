@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { accessApi, type AccessBundleRequest, type AccessRoleRequest } from '@/api/access'
+import { usersApi } from '@/api/users'
+import { useAuthStore } from '@/store/auth'
 import Button from '@/components/Button'
 import Card from '@/components/Card'
 import Badge from '@/components/Badge'
@@ -34,6 +36,9 @@ export default function AccessManagementPanel() {
     const [editingBundleId, setEditingBundleId] = useState<number | null>(null)
     const [roleForm, setRoleForm] = useState<AccessRoleRequest>(emptyRole)
     const [editingRoleId, setEditingRoleId] = useState<number | null>(null)
+    const [selectedUserPublicId, setSelectedUserPublicId] = useState('')
+    const [roleAssignmentDraft, setRoleAssignmentDraft] = useState<{ userPublicId: string; roleIds: number[] } | null>(null)
+    const currentUser = useAuthStore(state => state.user)
 
     const permissionsQuery = useQuery({
         queryKey: ['access', 'permissions'],
@@ -47,8 +52,21 @@ export default function AccessManagementPanel() {
         queryKey: ['access', 'roles'],
         queryFn: accessApi.roles,
     })
+    const usersQuery = useQuery({
+        queryKey: ['users', 'access-assignment'],
+        queryFn: () => usersApi.list(0, 100),
+    })
+    const userRolesQuery = useQuery({
+        queryKey: ['access', 'user-roles', selectedUserPublicId],
+        queryFn: () => accessApi.userRoles(selectedUserPublicId),
+        enabled: Boolean(selectedUserPublicId),
+    })
 
-    const permissions = permissionsQuery.data ?? []
+    const assignedRoleIds = roleAssignmentDraft?.userPublicId === selectedUserPublicId
+        ? roleAssignmentDraft.roleIds
+        : userRolesQuery.data?.filter(role => !role.builtIn).map(role => role.id) ?? []
+
+    const permissions = useMemo(() => permissionsQuery.data ?? [], [permissionsQuery.data])
     const bundles = bundlesQuery.data ?? []
     const roles = rolesQuery.data ?? []
     const groupedPermissions = useMemo(() => {
@@ -78,6 +96,15 @@ export default function AccessManagementPanel() {
             await refreshAccess()
         },
         onError: () => toast.error('Unable to save access bundle. Check its code and permission selection.'),
+    })
+
+    const assignmentMutation = useMutation({
+        mutationFn: () => accessApi.assignRoles(selectedUserPublicId, assignedRoleIds),
+        onSuccess: async () => {
+            toast.success('Custom access roles assigned.')
+            await qc.invalidateQueries({ queryKey: ['access', 'user-roles', selectedUserPublicId] })
+        },
+        onError: () => toast.error('Unable to update access assignments.'),
     })
 
     const roleMutation = useMutation({
@@ -225,6 +252,79 @@ export default function AccessManagementPanel() {
                             {role.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : <Button size="sm" variant="secondary" onClick={() => editRole(role)}>Edit</Button>}
                         </div>
                     ))}
+                </div>
+            </Card>
+
+            <Card style={{ padding: '1.25rem' }}>
+                <h2 style={{ margin: 0, fontSize: '1.05rem' }}>Assign custom roles</h2>
+                <p style={{ margin: '.35rem 0 1rem', color: 'var(--muted)', fontSize: '.88rem' }}>
+                    Select another user and replace their custom role assignments. Their built-in compatibility role is preserved.
+                </p>
+                <div style={{ maxWidth: 560, display: 'grid', gap: '.8rem' }}>
+                    <label>
+                        <span style={{ display: 'block', marginBottom: '.35rem', fontSize: '.88rem' }}>User account</span>
+                        <select
+                            aria-label="User account for role assignment"
+                            value={selectedUserPublicId}
+                            onChange={event => { setSelectedUserPublicId(event.target.value); setRoleAssignmentDraft(null) }}
+                            style={inputStyle}
+                        >
+                            <option value="">Select another user</option>
+                            {usersQuery.data?.content
+                                .filter(user => user.publicId && user.username !== currentUser?.username)
+                                .map(user => (
+                                    <option key={user.publicId} value={user.publicId}>
+                                        {user.username} · {user.employeeName ?? user.role.replace('ROLE_', '')}
+                                    </option>
+                                ))}
+                        </select>
+                    </label>
+                    {selectedUserPublicId && userRolesQuery.isLoading && <p role="status">Loading current role assignments…</p>}
+                    {selectedUserPublicId && userRolesQuery.isError && <p role="alert">Unable to load current assignments. Try selecting the user again.</p>}
+                    {selectedUserPublicId && userRolesQuery.data && (
+                        <>
+                            <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '.8rem' }}>
+                                <strong style={{ fontSize: '.9rem' }}>Built-in roles (preserved)</strong>
+                                <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap', marginTop: '.5rem' }}>
+                                    {userRolesQuery.data.filter(role => role.builtIn).map(role => (
+                                        <Badge key={role.id} variant="neutral">{role.name}</Badge>
+                                    ))}
+                                    {userRolesQuery.data.every(role => !role.builtIn) && <span style={{ color: 'var(--muted)', fontSize: '.85rem' }}>No built-in role found.</span>}
+                                </div>
+                            </div>
+                            <fieldset style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '.8rem', display: 'grid', gap: '.5rem' }}>
+                                <legend style={{ padding: '0 .3rem', fontSize: '.9rem' }}>Custom roles ({assignedRoleIds.length} selected)</legend>
+                                {roles.filter(role => !role.builtIn).map(role => (
+                                    <label key={role.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '.5rem', fontSize: '.85rem' }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={assignedRoleIds.includes(role.id)}
+                                            onChange={() => setRoleAssignmentDraft(current => {
+                                                const currentIds = current?.userPublicId === selectedUserPublicId
+                                                    ? current.roleIds
+                                                    : userRolesQuery.data?.filter(item => !item.builtIn).map(item => item.id) ?? []
+                                                return {
+                                                    userPublicId: selectedUserPublicId,
+                                                    roleIds: currentIds.includes(role.id)
+                                                        ? currentIds.filter(id => id !== role.id)
+                                                        : [...currentIds, role.id],
+                                                }
+                                            })}
+                                        />
+                                        <span><strong>{role.name}</strong> <code>{role.code}</code><br /><span style={{ color: 'var(--muted)' }}>{role.bundleCodes.join(', ')}</span></span>
+                                    </label>
+                                ))}
+                                {roles.every(role => role.builtIn) && <p style={{ color: 'var(--muted)', margin: 0 }}>Create a custom role before assigning it.</p>}
+                            </fieldset>
+                            <Button
+                                onClick={() => assignmentMutation.mutate()}
+                                disabled={assignmentMutation.isPending || userRolesQuery.isLoading || userRolesQuery.isError}
+                            >
+                                {assignmentMutation.isPending ? 'Saving assignments…' : 'Save role assignments'}
+                            </Button>
+                        </>
+                    )}
+                    {usersQuery.isError && <p role="alert">Unable to load user accounts for assignment.</p>}
                 </div>
             </Card>
         </div>

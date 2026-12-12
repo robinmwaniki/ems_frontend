@@ -30,6 +30,8 @@ export const accessApi = {
         client.post<AccessRole>('/api/access/roles', request).then(response => response.data),
     updateRole: (id: number, request: AccessRoleRequest) =>
         client.put<AccessRole>(`/api/access/roles/${id}`, request).then(response => response.data),
+    userRoles: (userPublicId: string) =>
+        client.get<AccessRole[]>(`/api/access/users/${userPublicId}/roles`).then(response => response.data),
     assignRoles: (userPublicId: string, roleIds: number[]) =>
         client.put(`/api/access/users/${userPublicId}/roles`, { roleIds }),
 }
