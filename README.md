@@ -261,3 +261,19 @@ docker run --rm --publish 8080:8080 ems-frontend:local
 Open `http://localhost:8080`. Replace the API URL with the reachable backend or gateway origin. The API URL, Sentry DSN, Sentry environment and release identifier are public Vite build-time settings and are embedded in the browser bundle. Never pass passwords, signing keys, database URLs, Sentry auth tokens or other private credentials as build arguments or `VITE_` variables.
 
 For a hosted deployment, build the image with the public API origin configured for that environment and expose container port `8080`. Configure TLS at the platform ingress/load balancer. The container does not require a writable persistent volume because the frontend serves immutable static assets only.
+
+
+## Production container
+
+The production image builds the Vite application in a pinned Node.js build stage and serves the static output with Nginx as the unprivileged `nginx` user on port `8080`. Client-side routes fall back to `index.html`; fingerprinted assets receive immutable caching, while the HTML entry point is revalidated. The `/healthz` endpoint returns `ok`.
+
+Build and run:
+
+```bash
+docker build --build-arg VITE_API_URL=https://your-ems-api.example.com -t ems-frontend .
+docker run --rm -p 8080:8080 ems-frontend
+```
+
+Open `http://localhost:8080`. Configure `VITE_API_URL` at image-build time because Vite embeds public environment variables in the client bundle. Only non-secret values may use the `VITE_` prefix; never pass credentials or private API keys as build arguments. The default build does not publish source maps.
+
+The repository CI workflow builds the image, checks that the runtime user is non-root, and smoke-tests the health endpoint, root page, nested SPA route, configured API URL and absence of public source maps.
