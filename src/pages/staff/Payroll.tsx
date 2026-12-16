@@ -51,6 +51,7 @@ export default function PayrollPage() {
     const [editingId, setEditingId] = useState<string | null>(null)
     const [form, setForm] = useState<PayrollForm>(emptyForm)
     const [employeeSearch, setEmployeeSearch] = useState('')
+    const [employeePage, setEmployeePage] = useState(0)
 
     const { data, isLoading, isError, refetch } = useQuery({
         queryKey: ['payroll', page],
@@ -58,8 +59,8 @@ export default function PayrollPage() {
     })
 
     const { data: employeesData } = useQuery({
-        queryKey: ['employees', 'payroll-options', employeeSearch],
-        queryFn: () => employeesApi.list(0, 100, employeeSearch.trim() || undefined),
+        queryKey: ['employees', 'payroll-options', employeeSearch, employeePage],
+        queryFn: () => employeesApi.list(employeePage, 25, employeeSearch.trim() || undefined),
     })
 
     const toRequest = (values: PayrollForm): PayrollRequest => ({
@@ -106,6 +107,7 @@ export default function PayrollPage() {
         if (!record.publicId || !record.employeePublicId) return
         setEditingId(record.publicId)
         setEmployeeSearch(record.employeeName)
+        setEmployeePage(0)
         setForm({
             employeePublicId: record.employeePublicId ?? '',
             payrollMonth: record.payrollMonth,
@@ -149,18 +151,25 @@ export default function PayrollPage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.75rem' }}>
                             <label>
                                 <span>Find employee</span>
-                                <input type="search" value={employeeSearch} onChange={(event) => setEmployeeSearch(event.target.value)} placeholder="Search by employee name or email" style={inputStyle} />
+                                <input type="search" value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.target.value); setEmployeePage(0) }} placeholder="Search by employee name or email" style={inputStyle} />
                             </label>
                             <label>
                                 <span>Employee</span>
                                 <select required value={form.employeePublicId} onChange={(e) => setForm({ ...form, employeePublicId: e.target.value })} style={inputStyle}>
                                     <option value="">Select employee</option>
                                     {employeesData?.content.map((employee) => (
-                                        <option key={employee.id} value={employee.id}>
+                                        <option key={employee.publicId ?? employee.id} value={employee.publicId ?? ''} disabled={!employee.publicId}>
                                             {employee.firstName} {employee.lastName} — {employee.email}
                                         </option>
                                     ))}
                                 </select>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.5rem', marginTop: '.5rem' }}>
+                                    <button type="button" disabled={employeePage === 0} onClick={() => setEmployeePage((current) => Math.max(0, current - 1))}>Previous</button>
+                                    <span style={{ color: 'var(--muted)', fontSize: '.8rem' }}>
+                                        Page {employeesData && employeesData.totalPages > 0 ? employeePage + 1 : 0} of {employeesData?.totalPages ?? 0}
+                                    </span>
+                                    <button type="button" disabled={!employeesData || employeePage + 1 >= employeesData.totalPages} onClick={() => setEmployeePage((current) => current + 1)}>Next</button>
+                                </div>
                             </label>
                             <label>
                                 <span>Payroll month</span>
