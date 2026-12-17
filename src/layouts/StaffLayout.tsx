@@ -7,7 +7,7 @@ import styles from './Layout.module.css'
 
 type NavItem = { to: string; icon: NavIconName; label: string; permission?: string | string[] }
 const sections: { title: string; items: NavItem[] }[] = [
-  { title: 'Workspace', items: [{ to: '/dashboard', icon: 'dashboard', label: 'Dashboard' }] },
+  { title: 'Workspace', items: [{ to: '/dashboard', icon: 'dashboard', label: 'Dashboard', permission: 'reports.read' }] },
   { title: 'People', items: [{ to: '/employees', icon: 'users', label: 'Employees', permission: 'employee.read' }, { to: '/departments', icon: 'building', label: 'Departments', permission: 'department.read' }] },
   { title: 'Operations', items: [{ to: '/leave', icon: 'calendar', label: 'Leave', permission: 'leave.read' }, { to: '/attendance', icon: 'clock', label: 'Attendance', permission: 'attendance.read' }, { to: '/payroll', icon: 'wallet', label: 'Payroll', permission: 'payroll.read' }] },
   { title: 'Updates', items: [{ to: '/announcements', icon: 'megaphone', label: 'Announcements', permission: 'announcement.read' }, { to: '/notifications', icon: 'bell', label: 'Notifications', permission: 'notification.read' }] },
