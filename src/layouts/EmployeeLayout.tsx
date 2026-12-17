@@ -15,9 +15,9 @@ const sections: { title: string; items: NavItem[] }[] = [
     { to: '/employee/payroll', icon: 'wallet', label: 'My Payroll', permission: 'payroll.self.read' },
   ] },
   { title: 'Updates', items: [
-    { to: '/employee/notifications', icon: 'bell', label: 'Notifications', permission: 'notification.read' },
+    { to: '/employee/notifications', icon: 'bell', label: 'Notifications', permission: 'notification.self.read' },
     { to: '/employee/announcements', icon: 'megaphone', label: 'Announcements', permission: 'announcement.read' },
-    { to: '/employee/performance', icon: 'chart', label: 'My Performance', permission: 'performance.read' },
+    { to: '/employee/performance', icon: 'chart', label: 'My Performance', permission: 'performance.self.read' },
   ] },
   { title: 'Account', items: [{ to: '/employee/change-password', icon: 'key', label: 'Change Password' }] },
 ]
