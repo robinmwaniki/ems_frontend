@@ -170,6 +170,7 @@ export default function MyLeavePage() {
                                         <Button
                                             variant="danger"
                                             size="sm"
+                                            disabled={!l.publicId || cancelMutation.isPending}
                                             onClick={() => {
                                                 if (confirm('Cancel this request?')) {
                                                     cancelMutation.mutate(l.publicId ?? '')
