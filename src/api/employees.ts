@@ -27,7 +27,6 @@ export const employeesApi = {
 
     delete: (publicId: string) => client.delete(`/api/employees/public/${publicId}`),
 
-    // Photo endpoints remain numeric until the backend exposes UUID media routes.
     uploadPhoto: (publicId: string, file: File) => {
         const form = new FormData()
         form.append('file', file)
