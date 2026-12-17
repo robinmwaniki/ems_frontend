@@ -1,4 +1,4 @@
-export const STAFF_WORKSPACE_PERMISSIONS = [
+export const STAFF_WORKSPACE_PERMISSIONS: string[] = [
     'employee.read',
     'department.read',
     'leave.read',
@@ -13,4 +13,4 @@ export const STAFF_WORKSPACE_PERMISSIONS = [
     'access.manage',
     'settings.manage',
     'audit.read',
-] as const
+]
