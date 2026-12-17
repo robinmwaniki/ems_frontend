@@ -346,16 +346,17 @@ export default function AccessManagementPanel() {
                                             type="checkbox"
                                             checked={Boolean(role.publicId && assignedRolePublicIds.includes(role.publicId))}
                                             onChange={() => {
-                                                if (!role.publicId) return
+                                                const rolePublicId = role.publicId
+                                                if (!rolePublicId) return
                                                 setRoleAssignmentDraft(current => {
                                                     const currentIds = current?.userPublicId === selectedUserPublicId
                                                         ? current.rolePublicIds
                                                         : userRolesQuery.data?.filter(item => !item.builtIn).flatMap(item => item.publicId ? [item.publicId] : []) ?? []
                                                     return {
                                                         userPublicId: selectedUserPublicId,
-                                                        rolePublicIds: currentIds.includes(role.publicId)
-                                                            ? currentIds.filter(id => id !== role.publicId)
-                                                            : [...currentIds, role.publicId],
+                                                        rolePublicIds: currentIds.includes(rolePublicId)
+                                                            ? currentIds.filter(id => id !== rolePublicId)
+                                                            : [...currentIds, rolePublicId],
                                                     }
                                                 })
                                             }}
