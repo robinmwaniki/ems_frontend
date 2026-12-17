@@ -40,6 +40,7 @@ export default function UsersPage() {
     const currentUser = useAuthStore((state) => state.user)
     const canReadUsers = useAuthStore((state) => state.hasPermission('user.read'))
     const canManageUsers = useAuthStore((state) => state.hasPermission('user.manage'))
+    const canReadAccess = useAuthStore((state) => state.hasPermission('access.read') || state.hasPermission('access.manage'))
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<string | null>(null)
@@ -114,8 +115,10 @@ export default function UsersPage() {
     }
 
     const showUserTab = canReadUsers
-    const showAccessTab = true
-    const effectiveTab = activeTab === 'users' && !showUserTab ? 'access' : activeTab
+    const showAccessTab = canReadAccess
+    const effectiveTab = activeTab === 'users'
+        ? (showUserTab ? 'users' : 'access')
+        : (showAccessTab ? 'access' : 'users')
 
     return (
         <div>
