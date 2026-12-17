@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
 
 interface Props {
-    permission: string
+    permission: string | string[]
     children: ReactNode
 }
 
@@ -16,7 +16,11 @@ export default function RequirePermission({ permission, children }: Props) {
     const hasPermission = useAuthStore(state => state.hasPermission)
 
     if (!user) return null
-    if (hasPermission(permission)) return <>{children}</>
+    const allowed = Array.isArray(permission)
+        ? permission.some(item => hasPermission(item))
+        : hasPermission(permission)
+
+    if (allowed) return <>{children}</>
 
     return <Navigate
         to={user.role === 'ROLE_EMPLOYEE' ? '/employee/dashboard' : '/dashboard'}
