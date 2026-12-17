@@ -54,7 +54,7 @@ export default function App() {
                     <Route path="/employee/leave" element={<RequirePermission permission="leave.self.read"><MyLeavePage /></RequirePermission>} />
                     <Route path="/employee/attendance" element={<RequirePermission permission="attendance.self.read"><MyAttendancePage /></RequirePermission>} />
                     <Route path="/employee/payroll" element={<RequirePermission permission="payroll.self.read"><MyPayrollPage /></RequirePermission>} />
-                    <Route path="/employee/notifications" element={<RequirePermission permission="notification.read"><MyNotificationsPage /></RequirePermission>} />
+                    <Route path="/employee/notifications" element={<RequirePermission permission="notification.self.read"><MyNotificationsPage /></RequirePermission>} />
                     <Route path="/employee/announcements" element={<RequirePermission permission="announcement.read"><MyAnnouncementsPage /></RequirePermission>} />
                     <Route path="/employee/performance" element={<RequirePermission permission="performance.read"><MyPerformancePage /></RequirePermission>} />
                     <Route path="/employee/change-password" element={<ChangePasswordPage />} />
