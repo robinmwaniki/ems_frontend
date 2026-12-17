@@ -1,0 +1,16 @@
+export const STAFF_WORKSPACE_PERMISSIONS = [
+    'employee.read',
+    'department.read',
+    'leave.read',
+    'attendance.read',
+    'payroll.read',
+    'announcement.read',
+    'notification.read',
+    'performance.read',
+    'reports.read',
+    'user.read',
+    'access.read',
+    'access.manage',
+    'settings.manage',
+    'audit.read',
+] as const
