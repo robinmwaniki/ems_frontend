@@ -111,6 +111,40 @@ describe('API client', () => {
             expect(toast.error).toHaveBeenCalledWith('Something broke on the server')
         })
 
+
+        it('refreshes authoritative permissions after a forbidden API response', async () => {
+            const staleUser = makeUser('ROLE_HR_MANAGER', { permissions: ['employee.read'] })
+            const refreshedUser = makeUser('ROLE_HR_MANAGER', { permissions: ['employee.read', 'payroll.read'] })
+            useAuthStore.getState().setAuth('valid-token', staleUser)
+
+            client.defaults.adapter = async (config) => {
+                if (config.url === '/api/auth/me') {
+                    return {
+                        data: refreshedUser,
+                        status: 200,
+                        statusText: 'OK',
+                        headers: new AxiosHeaders(),
+                        config,
+                    }
+                }
+
+                const response: AxiosResponse = {
+                    data: { message: 'Forbidden' },
+                    status: 403,
+                    statusText: 'Forbidden',
+                    headers: new AxiosHeaders(),
+                    config,
+                }
+                throw new AxiosError('Request failed with status code 403', AxiosError.ERR_BAD_REQUEST, config, null, response)
+            }
+
+            await expect(client.get('/api/payroll')).rejects.toBeDefined()
+
+            expect(useAuthStore.getState().token).toBe('valid-token')
+            expect(useAuthStore.getState().user?.permissions).toEqual(['employee.read', 'payroll.read'])
+            expect(toast.error).not.toHaveBeenCalled()
+        })
+
         it('does not show a toast for 403 responses', async () => {
             mockServer(403, { message: 'Forbidden' })
 

@@ -43,6 +43,29 @@ describe('standard login', () => {
         expect(sessionStorage.getItem('token')).toBe('access-token')
     })
 
+    it('opens the staff workspace for an employee-backed custom role with staff permissions', async () => {
+        authMocks.login.mockResolvedValue({ accessToken: 'access-token', tokenType: 'Bearer' })
+        authMocks.me.mockResolvedValue(makeUser('ROLE_EMPLOYEE', { permissions: ['employee.read'] }))
+        const user = userEvent.setup()
+
+        render(
+            <MemoryRouter initialEntries={['/login']}>
+                <Routes>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/dashboard" element={<p>Staff dashboard</p>} />
+                    <Route path="/employee/dashboard" element={<p>Employee dashboard</p>} />
+                </Routes>
+            </MemoryRouter>,
+        )
+
+        await user.type(screen.getByLabelText(/username/i), 'custom.staff')
+        await user.type(screen.getByLabelText('Password', { exact: true }), 'correct-password')
+        await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+        await waitFor(() => expect(screen.getByText('Staff dashboard')).toBeInTheDocument())
+        expect(screen.queryByText('Employee dashboard')).not.toBeInTheDocument()
+    })
+
     it('shows a safe error when credentials are rejected', async () => {
         authMocks.login.mockRejectedValue(new Error('Unauthorized'))
         const user = userEvent.setup()
