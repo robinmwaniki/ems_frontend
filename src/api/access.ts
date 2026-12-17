@@ -12,7 +12,7 @@ export interface AccessRoleRequest {
     code: string
     name: string
     description?: string
-    bundleIds: number[]
+    bundlePublicIds: string[]
 }
 
 export const accessApi = {
@@ -24,16 +24,16 @@ export const accessApi = {
         client.get<AccessRole[]>('/api/access/roles').then(response => response.data),
     createBundle: (request: AccessBundleRequest) =>
         client.post<AccessBundle>('/api/access/bundles', request).then(response => response.data),
-    updateBundle: (id: number, request: AccessBundleRequest) =>
-        client.put<AccessBundle>(`/api/access/bundles/${id}`, request).then(response => response.data),
-    deleteBundle: (id: number) => client.delete(`/api/access/bundles/${id}`),
+    updateBundle: (publicId: string, request: AccessBundleRequest) =>
+        client.put<AccessBundle>(`/api/access/bundles/by-public-id/${publicId}`, request).then(response => response.data),
+    deleteBundle: (publicId: string) => client.delete(`/api/access/bundles/by-public-id/${publicId}`),
     createRole: (request: AccessRoleRequest) =>
         client.post<AccessRole>('/api/access/roles', request).then(response => response.data),
-    updateRole: (id: number, request: AccessRoleRequest) =>
-        client.put<AccessRole>(`/api/access/roles/${id}`, request).then(response => response.data),
-    deleteRole: (id: number) => client.delete(`/api/access/roles/${id}`),
+    updateRole: (publicId: string, request: AccessRoleRequest) =>
+        client.put<AccessRole>(`/api/access/roles/by-public-id/${publicId}`, request).then(response => response.data),
+    deleteRole: (publicId: string) => client.delete(`/api/access/roles/by-public-id/${publicId}`),
     userRoles: (userPublicId: string) =>
         client.get<AccessRole[]>(`/api/access/users/${userPublicId}/roles`).then(response => response.data),
-    assignRoles: (userPublicId: string, roleIds: number[]) =>
-        client.put(`/api/access/users/${userPublicId}/roles`, { roleIds }),
+    assignRoles: (userPublicId: string, rolePublicIds: string[]) =>
+        client.put(`/api/access/users/${userPublicId}/roles`, { rolePublicIds }),
 }

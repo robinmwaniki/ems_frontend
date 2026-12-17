@@ -5,8 +5,8 @@ export const notificationsApi = {
     list: () =>
         client.get<Notification[]>('/api/notifications').then((r) => r.data),
 
-    markRead: (id: number) =>
-        client.post<void>(`/api/notifications/${id}/read`),
+    markRead: (publicId: string) =>
+        client.post<void>(`/api/notifications/public/${publicId}/read`),
 
     markAllRead: () =>
         client.post<void>('/api/notifications/read-all'),

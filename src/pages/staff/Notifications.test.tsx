@@ -29,6 +29,7 @@ vi.mock('react-hot-toast', () => ({
 const initialNotifications: Notification[] = [
     {
         id: 11,
+        publicId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
         title: 'Payroll processed',
         message: 'The October payroll has been processed.',
         read: false,
@@ -36,6 +37,7 @@ const initialNotifications: Notification[] = [
     },
     {
         id: 12,
+        publicId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
         title: 'Policy update',
         message: 'The leave policy was updated.',
         read: true,
@@ -72,9 +74,9 @@ describe('StaffNotificationsPage', () => {
         vi.clearAllMocks()
 
         api.list.mockImplementation(async () => notifications)
-        api.markRead.mockImplementation(async (id: number) => {
+        api.markRead.mockImplementation(async (publicId: string) => {
             notifications = notifications.map((notification) =>
-                notification.id === id ? { ...notification, read: true } : notification,
+                notification.publicId === publicId ? { ...notification, read: true } : notification,
             )
         })
         api.markAllRead.mockImplementation(async () => {
@@ -110,7 +112,7 @@ describe('StaffNotificationsPage', () => {
         await user.click(screen.getByRole('button', { name: 'Mark Read' }))
 
         await waitFor(() => {
-            expect(api.markRead.mock.calls[0]?.[0]).toBe(11)
+            expect(api.markRead.mock.calls[0]?.[0]).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
             expect(api.list).toHaveBeenCalledTimes(2)
         })
         expect(screen.getByText('0 unread notifications')).toBeInTheDocument()
