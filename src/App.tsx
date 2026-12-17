@@ -5,6 +5,7 @@ import StaffLayout from '@/layouts/StaffLayout'
 import EmployeeLayout from '@/layouts/EmployeeLayout'
 import RequireAuth from '@/components/RequireAuth'
 import RequirePermission from '@/components/RequirePermission'
+import { STAFF_WORKSPACE_PERMISSIONS } from '@/constants/permissions'
 import AdminDashboard from '@/pages/staff/Dashboard'
 import EmployeesPage from '@/pages/staff/Employees'
 import DepartmentsPage from '@/pages/staff/Departments'
@@ -28,30 +29,12 @@ import MyAnnouncementsPage from '@/pages/employee/Announcements'
 import MyPerformancePage from '@/pages/employee/Performance'
 import ChangePasswordPage from '@/pages/employee/ChangePassword'
 
-const STAFF_ACCESS_PERMISSIONS = [
-    'employee.read',
-    'department.read',
-    'leave.read',
-    'attendance.read',
-    'payroll.read',
-    'announcement.read',
-    'notification.read',
-    'performance.read',
-    'reports.read',
-    'user.read',
-    'access.read',
-    'access.manage',
-    'settings.manage',
-    'audit.read',
-]
-
-
 export default function App() {
     return (
         <AuthSessionGate>
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
-                <Route element={<RequireAuth allowedRoles={['ROLE_ADMIN', 'ROLE_HR_MANAGER']} allowedPermissions={STAFF_ACCESS_PERMISSIONS}><StaffLayout /></RequireAuth>}>
+                <Route element={<RequireAuth allowedRoles={['ROLE_ADMIN', 'ROLE_HR_MANAGER']} allowedPermissions={STAFF_WORKSPACE_PERMISSIONS}><StaffLayout /></RequireAuth>}>
                     <Route path="/dashboard" element={<RequirePermission permission="reports.read"><AdminDashboard /></RequirePermission>} />
                     <Route path="/employees" element={<RequirePermission permission="employee.read"><EmployeesPage /></RequirePermission>} />
                     <Route path="/departments" element={<RequirePermission permission="department.read"><DepartmentsPage /></RequirePermission>} />
