@@ -27,17 +27,17 @@ const emptyRole: AccessRoleRequest = {
     code: '',
     name: '',
     description: '',
-    bundleIds: [],
+    bundlePublicIds: [],
 }
 
 export default function AccessManagementPanel() {
     const qc = useQueryClient()
     const [bundleForm, setBundleForm] = useState<AccessBundleRequest>(emptyBundle)
-    const [editingBundleId, setEditingBundleId] = useState<number | null>(null)
+    const [editingBundleId, setEditingBundleId] = useState<string | null>(null)
     const [roleForm, setRoleForm] = useState<AccessRoleRequest>(emptyRole)
     const [editingRoleId, setEditingRoleId] = useState<number | null>(null)
     const [selectedUserPublicId, setSelectedUserPublicId] = useState('')
-    const [roleAssignmentDraft, setRoleAssignmentDraft] = useState<{ userPublicId: string; roleIds: number[] } | null>(null)
+    const [roleAssignmentDraft, setRoleAssignmentDraft] = useState<{ userPublicId: string; rolePublicIds: string[] } | null>(null)
     const currentUser = useAuthStore(state => state.user)
     const canReadAccess = useAuthStore(state => state.hasPermission('access.read') || state.hasPermission('access.manage'))
     const canManageAccess = useAuthStore(state => state.hasPermission('access.manage'))
@@ -69,9 +69,9 @@ export default function AccessManagementPanel() {
         enabled: canManageAccess && Boolean(selectedUserPublicId),
     })
 
-    const assignedRoleIds = roleAssignmentDraft?.userPublicId === selectedUserPublicId
-        ? roleAssignmentDraft.roleIds
-        : userRolesQuery.data?.filter(role => !role.builtIn).map(role => role.id) ?? []
+    const assignedRolePublicIds = roleAssignmentDraft?.userPublicId === selectedUserPublicId
+        ? roleAssignmentDraft.rolePublicIds
+        : userRolesQuery.data?.filter(role => !role.builtIn).flatMap(role => role.publicId ? [role.publicId] : []) ?? []
 
     const permissions = useMemo(() => permissionsQuery.data ?? [], [permissionsQuery.data])
     const bundles = bundlesQuery.data ?? []
@@ -106,7 +106,7 @@ export default function AccessManagementPanel() {
     })
 
     const assignmentMutation = useMutation({
-        mutationFn: () => accessApi.assignRoles(selectedUserPublicId, assignedRoleIds),
+        mutationFn: () => accessApi.assignRoles(selectedUserPublicId, assignedRolePublicIds),
         onSuccess: async () => {
             toast.success('Custom access roles assigned.')
             await qc.invalidateQueries({ queryKey: ['access', 'user-roles', selectedUserPublicId] })
@@ -147,7 +147,8 @@ export default function AccessManagementPanel() {
 
     const editBundle = (bundle: (typeof bundles)[number]) => {
         if (!canManageAccess) return
-        setEditingBundleId(bundle.id)
+        if (!bundle.publicId) return
+        setEditingBundleId(bundle.publicId)
         setBundleForm({
             code: bundle.code,
             name: bundle.name,
@@ -158,12 +159,13 @@ export default function AccessManagementPanel() {
 
     const editRole = (role: (typeof roles)[number]) => {
         if (!canManageAccess) return
-        setEditingRoleId(role.id)
+        if (!role.publicId) return
+        setEditingRoleId(role.publicId)
         setRoleForm({
             code: role.code,
             name: role.name,
             description: role.description ?? '',
-            bundleIds: role.bundleIds,
+            bundlePublicIds: role.bundlePublicIds ?? [],
         })
     }
 
@@ -177,13 +179,13 @@ export default function AccessManagementPanel() {
         }))
     }
 
-    const toggleBundle = (id: number) => {
+    const toggleBundle = (publicId: string) => {
         if (!canManageAccess) return
         setRoleForm(current => ({
             ...current,
-            bundleIds: current.bundleIds.includes(id)
-                ? current.bundleIds.filter(item => item !== id)
-                : [...current.bundleIds, id],
+            bundlePublicIds: current.bundlePublicIds.includes(publicId)
+                ? current.bundlePublicIds.filter(item => item !== publicId)
+                : [...current.bundlePublicIds, publicId],
         }))
     }
 
@@ -240,10 +242,10 @@ export default function AccessManagementPanel() {
                                 <div style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{bundle.permissionCodes.length} permissions · {bundle.description ?? 'No description'}</div>
                             </div>
                             {bundle.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : canManageAccess ? <div style={{ display: 'flex', gap: '.4rem' }}>
-                                <Button size="sm" variant="secondary" onClick={() => editBundle(bundle)}>Edit</Button>
-                                <Button size="sm" variant="danger" disabled={deleteBundleMutation.isPending} onClick={() => {
+                                <Button size="sm" variant="secondary" onClick={() => editBundle(bundle)} disabled={!bundle.publicId}>Edit</Button>
+                                <Button size="sm" variant="danger" disabled={deleteBundleMutation.isPending || !bundle.publicId} onClick={() => {
                                     if (window.confirm(`Delete access bundle ${bundle.name}? It must not be assigned to any role.`)) {
-                                        deleteBundleMutation.mutate(bundle.id)
+                                        if (bundle.publicId) deleteBundleMutation.mutate(bundle.publicId)
                                     }
                                 }}>Delete</Button>
                             </div> : <Badge variant="neutral">Read only</Badge>}
@@ -266,16 +268,16 @@ export default function AccessManagementPanel() {
                     <input aria-label="Role name" required maxLength={120} placeholder="Role name" value={roleForm.name} onChange={event => setRoleForm({ ...roleForm, name: event.target.value })} style={inputStyle} />
                     <textarea aria-label="Role description" maxLength={500} placeholder="Description (optional)" value={roleForm.description} onChange={event => setRoleForm({ ...roleForm, description: event.target.value })} style={{ ...inputStyle, minHeight: 65, resize: 'vertical' }} />
                     <fieldset style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '.75rem', display: 'flex', flexWrap: 'wrap', gap: '.75rem' }}>
-                        <legend style={{ padding: '0 .3rem', fontSize: '.85rem' }}>Bundles ({roleForm.bundleIds.length} selected)</legend>
+                        <legend style={{ padding: '0 .3rem', fontSize: '.85rem' }}>Bundles ({roleForm.bundlePublicIds.length} selected)</legend>
                         {bundles.map(bundle => (
                             <label key={bundle.id} style={{ display: 'flex', alignItems: 'center', gap: '.4rem', fontSize: '.85rem' }}>
-                                <input type="checkbox" checked={roleForm.bundleIds.includes(bundle.id)} disabled={bundle.code === 'ADMINISTRATOR_FULL_ACCESS'} onChange={() => toggleBundle(bundle.id)} />
+                                <input type="checkbox" checked={Boolean(bundle.publicId && roleForm.bundlePublicIds.includes(bundle.publicId))} disabled={!bundle.publicId || bundle.code === 'ADMINISTRATOR_FULL_ACCESS'} onChange={() => bundle.publicId && toggleBundle(bundle.publicId)} />
                                 {bundle.name} {bundle.code === 'ADMINISTRATOR_FULL_ACCESS' && '(reserved)'}
                             </label>
                         ))}
                     </fieldset>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        <Button type="submit" disabled={roleMutation.isPending || roleForm.bundleIds.length === 0}>{roleMutation.isPending ? 'Saving…' : 'Save role'}</Button>
+                        <Button type="submit" disabled={roleMutation.isPending || roleForm.bundlePublicIds.length === 0}>{roleMutation.isPending ? 'Saving…' : 'Save role'}</Button>
                         {editingRoleId !== null && <Button type="button" variant="secondary" onClick={() => { setRoleForm(emptyRole); setEditingRoleId(null) }}>Cancel</Button>}
                     </div>
                 </form>}
@@ -287,10 +289,10 @@ export default function AccessManagementPanel() {
                                 <div style={{ color: 'var(--muted)', fontSize: '.8rem' }}>{role.bundleCodes.join(', ') || 'No bundles'} · {role.description ?? 'No description'}</div>
                             </div>
                             {role.builtIn ? <Badge variant="neutral">Built-in · locked</Badge> : canManageAccess ? <div style={{ display: 'flex', gap: '.4rem' }}>
-                                <Button size="sm" variant="secondary" onClick={() => editRole(role)}>Edit</Button>
-                                <Button size="sm" variant="danger" disabled={deleteRoleMutation.isPending} onClick={() => {
+                                <Button size="sm" variant="secondary" onClick={() => editRole(role)} disabled={!role.publicId}>Edit</Button>
+                                <Button size="sm" variant="danger" disabled={deleteRoleMutation.isPending || !role.publicId} onClick={() => {
                                     if (window.confirm(`Delete custom role ${role.name}? It must not be assigned to any user.`)) {
-                                        deleteRoleMutation.mutate(role.id)
+                                        if (role.publicId) deleteRoleMutation.mutate(role.publicId)
                                     }
                                 }}>Delete</Button>
                             </div> : <Badge variant="neutral">Read only</Badge>}
@@ -338,15 +340,15 @@ export default function AccessManagementPanel() {
                             </div>
                             <fieldset style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '.8rem', display: 'grid', gap: '.5rem' }}>
                                 <legend style={{ padding: '0 .3rem', fontSize: '.9rem' }}>Custom roles ({assignedRoleIds.length} selected)</legend>
-                                {roles.filter(role => !role.builtIn).map(role => (
+                                {roles.filter(role => !role.builtIn && role.publicId).map(role => (
                                     <label key={role.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '.5rem', fontSize: '.85rem' }}>
                                         <input
                                             type="checkbox"
                                             checked={assignedRoleIds.includes(role.id)}
                                             onChange={() => setRoleAssignmentDraft(current => {
                                                 const currentIds = current?.userPublicId === selectedUserPublicId
-                                                    ? current.roleIds
-                                                    : userRolesQuery.data?.filter(item => !item.builtIn).map(item => item.id) ?? []
+                                                    ? current.rolePublicIds
+                                                    : userRolesQuery.data?.filter(item => !item.builtIn).flatMap(item => item.publicId ? [item.publicId] : []) ?? []
                                                 return {
                                                     userPublicId: selectedUserPublicId,
                                                     roleIds: currentIds.includes(role.id)
