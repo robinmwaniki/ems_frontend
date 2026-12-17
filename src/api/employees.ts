@@ -28,14 +28,14 @@ export const employeesApi = {
     delete: (publicId: string) => client.delete(`/api/employees/public/${publicId}`),
 
     // Photo endpoints remain numeric until the backend exposes UUID media routes.
-    uploadPhoto: (id: number, file: File) => {
+    uploadPhoto: (publicId: string, file: File) => {
         const form = new FormData()
         form.append('file', file)
-        return client.post(`/api/employees/${id}/photo`, form, {
+        return client.post(`/api/employees/public/${publicId}/photo`, form, {
             headers: { 'Content-Type': 'multipart/form-data' },
         })
     },
 
-    photoPath: (id: number, version?: string | null) =>
-        `/api/employees/${id}/photo${version ? `?v=${encodeURIComponent(version)}` : ''}`,
+    photoPath: (publicId: string, version?: string | null) =>
+        `/api/employees/public/${publicId}/photo${version ? `?v=${encodeURIComponent(version)}` : ''}`,
 }
