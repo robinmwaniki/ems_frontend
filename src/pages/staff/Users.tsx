@@ -38,6 +38,8 @@ const inputStyle = {
 export default function UsersPage() {
     const qc = useQueryClient()
     const currentUser = useAuthStore((state) => state.user)
+    const canReadUsers = useAuthStore((state) => state.hasPermission('user.read'))
+    const canManageUsers = useAuthStore((state) => state.hasPermission('user.manage'))
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState<string | null>(null)
@@ -47,11 +49,13 @@ export default function UsersPage() {
     const { data, isLoading, isError, refetch } = useQuery({
         queryKey: ['users', page],
         queryFn: () => usersApi.list(page, 10),
+        enabled: canReadUsers && activeTab === 'users',
     })
 
     const { data: employeesData } = useQuery({
         queryKey: ['employees', 'user-options'],
         queryFn: () => employeesApi.list(0, 100),
+        enabled: canManageUsers && activeTab === 'users' && showForm,
     })
 
     const resetForm = () => {
@@ -98,7 +102,7 @@ export default function UsersPage() {
     })
 
     const startEdit = (user: User) => {
-        if (!user.publicId || !user.employeePublicId) return
+        if (!canManageUsers || !user.publicId || !user.employeePublicId) return
         setEditingId(user.publicId)
         setForm({
             employeePublicId: user.employeePublicId ?? '',
@@ -109,20 +113,26 @@ export default function UsersPage() {
         setShowForm(true)
     }
 
+    const showUserTab = canReadUsers
+    const showAccessTab = true
+    const effectiveTab = activeTab === 'users' && !showUserTab ? 'access' : activeTab
+
     return (
         <div>
             <PageHeader
                 title="System Users"
-                subtitle={activeTab === 'users' ? 'Create accounts and manage access to EMS.' : 'Configure permission bundles and custom access roles.'}
-                action={activeTab === 'users' ? <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ Create User</Button> : undefined}
+                subtitle={effectiveTab === 'users' ? 'Create accounts and manage access to EMS.' : 'Configure permission bundles and custom access roles.'}
+                action={effectiveTab === 'users' && canManageUsers ? <Button onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm((visible) => !visible) }}>+ Create User</Button> : undefined}
             />
 
-            <div role="tablist" aria-label="User and access administration" style={{ display: 'flex', gap: '.5rem', marginBottom: '1rem' }}>
-                <button type="button" role="tab" aria-selected={activeTab === 'users'} onClick={() => setActiveTab('users')} style={{ padding: '.55rem .9rem', borderRadius: 9, border: '1px solid var(--border)', background: activeTab === 'users' ? 'var(--surface)' : 'transparent', fontWeight: 600 }}>User accounts</button>
-                <button type="button" role="tab" aria-selected={activeTab === 'access'} onClick={() => setActiveTab('access')} style={{ padding: '.55rem .9rem', borderRadius: 9, border: '1px solid var(--border)', background: activeTab === 'access' ? 'var(--surface)' : 'transparent', fontWeight: 600 }}>Roles & bundles</button>
-            </div>
-            {activeTab === 'access' ? <AccessManagementPanel /> : <>
-            {showForm && (
+            {(showUserTab || showAccessTab) && (
+                <div role="tablist" aria-label="User and access administration" style={{ display: 'flex', gap: '.5rem', marginBottom: '1rem' }}>
+                    {showUserTab && <button type="button" role="tab" aria-selected={effectiveTab === 'users'} onClick={() => setActiveTab('users')} style={{ padding: '.55rem .9rem', borderRadius: 9, border: '1px solid var(--border)', background: effectiveTab === 'users' ? 'var(--surface)' : 'transparent', fontWeight: 600 }}>User accounts</button>}
+                    {showAccessTab && <button type="button" role="tab" aria-selected={effectiveTab === 'access'} onClick={() => setActiveTab('access')} style={{ padding: '.55rem .9rem', borderRadius: 9, border: '1px solid var(--border)', background: effectiveTab === 'access' ? 'var(--surface)' : 'transparent', fontWeight: 600 }}>Roles & bundles</button>}
+                </div>
+            )}
+            {effectiveTab === 'access' ? <AccessManagementPanel /> : <>
+            {showForm && canManageUsers && (
                 <Card style={{ padding: '1.5rem', marginBottom: '1.5rem', maxWidth: 560 }}>
                     <h3 style={{ marginBottom: '1rem', fontSize: '1rem' }}>
                         {editingId === null ? 'Create User Account' : 'Edit User Account'}
@@ -206,7 +216,7 @@ export default function UsersPage() {
                                         </Badge>
                                     </Td>
                                     <Td>
-                                        <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
+                                        {canManageUsers ? <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
                                             <Button variant="ghost" size="sm" disabled={isCurrentUser || !user.publicId || !user.employeePublicId} onClick={() => startEdit(user)}>Edit</Button>
                                             <Button
                                                 variant="secondary"
@@ -230,7 +240,7 @@ export default function UsersPage() {
                                             >
                                                 Delete
                                             </Button>
-                                        </div>
+                                        </div> : <span style={{ color: 'var(--muted)', fontSize: '.85rem' }}>View only</span>}
                                     </Td>
                                 </tr>
                             )
