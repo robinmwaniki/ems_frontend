@@ -1,6 +1,9 @@
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import { useAuthStore } from '@/store/auth'
+import type { MeResponse } from '@/types/api'
+
+let permissionRefresh: { token: string; promise: Promise<void> } | null = null
 
 export const client = axios.create({
     baseURL: import.meta.env.VITE_API_URL ?? '',
@@ -25,7 +28,7 @@ client.interceptors.request.use(
 
 client.interceptors.response.use(
     (response) => response,
-    (error: unknown) => {
+    async (error: unknown) => {
         if (!axios.isAxiosError(error)) {
             toast.error(
                 error instanceof Error
@@ -67,6 +70,30 @@ client.interceptors.response.use(
             // Clear both persisted and in-memory credentials. RequireAuth
             // observes the store change and redirects without a page reload.
             useAuthStore.getState().clearAuth()
+        } else if (status === 403 && !isLoginRequest && !isMeRequest) {
+            // A forbidden response may mean an administrator revoked a grant.
+            // Refresh the authoritative identity once per token so route and
+            // navigation guards stop using stale permissions without logging
+            // out users who are still authenticated.
+            const token = useAuthStore.getState().token
+            if (token) {
+                if (permissionRefresh?.token !== token) {
+                    const promise = client.get<MeResponse>('/api/auth/me')
+                        .then(({ data }) => {
+                            if (useAuthStore.getState().token === token) {
+                                useAuthStore.getState().setAuth(token, data)
+                            }
+                        })
+                        .catch(() => undefined)
+                        .finally(() => {
+                            if (permissionRefresh?.promise === promise) {
+                                permissionRefresh = null
+                            }
+                        })
+                    permissionRefresh = { token, promise }
+                }
+                await permissionRefresh.promise
+            }
         } else if (status !== 403 && !isLoginRequest) {
             toast.error(message)
         }
