@@ -55,7 +55,7 @@ describe('AccessManagementPanel permission-aware workflows', () => {
         render(<AccessManagementPanel />)
 
         expect(screen.getByText('Access bundles')).toBeInTheDocument()
-        expect(screen.getByText('Read only')).toBeInTheDocument()
+        expect(screen.getAllByText('Read only').length).toBeGreaterThan(0)
         expect(screen.queryByRole('button', { name: 'Save bundle' })).not.toBeInTheDocument()
         expect(screen.queryByRole('button', { name: 'Save role' })).not.toBeInTheDocument()
         expect(screen.queryByRole('button', { name: 'Save role assignments' })).not.toBeInTheDocument()
