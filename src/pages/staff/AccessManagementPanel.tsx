@@ -35,7 +35,7 @@ export default function AccessManagementPanel() {
     const [bundleForm, setBundleForm] = useState<AccessBundleRequest>(emptyBundle)
     const [editingBundleId, setEditingBundleId] = useState<string | null>(null)
     const [roleForm, setRoleForm] = useState<AccessRoleRequest>(emptyRole)
-    const [editingRoleId, setEditingRoleId] = useState<number | null>(null)
+    const [editingRoleId, setEditingRoleId] = useState<string | null>(null)
     const [selectedUserPublicId, setSelectedUserPublicId] = useState('')
     const [roleAssignmentDraft, setRoleAssignmentDraft] = useState<{ userPublicId: string; rolePublicIds: string[] } | null>(null)
     const currentUser = useAuthStore(state => state.user)
@@ -339,23 +339,26 @@ export default function AccessManagementPanel() {
                                 </div>
                             </div>
                             <fieldset style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '.8rem', display: 'grid', gap: '.5rem' }}>
-                                <legend style={{ padding: '0 .3rem', fontSize: '.9rem' }}>Custom roles ({assignedRoleIds.length} selected)</legend>
+                                <legend style={{ padding: '0 .3rem', fontSize: '.9rem' }}>Custom roles ({assignedRolePublicIds.length} selected)</legend>
                                 {roles.filter(role => !role.builtIn && role.publicId).map(role => (
                                     <label key={role.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '.5rem', fontSize: '.85rem' }}>
                                         <input
                                             type="checkbox"
-                                            checked={assignedRoleIds.includes(role.id)}
-                                            onChange={() => setRoleAssignmentDraft(current => {
-                                                const currentIds = current?.userPublicId === selectedUserPublicId
-                                                    ? current.rolePublicIds
-                                                    : userRolesQuery.data?.filter(item => !item.builtIn).flatMap(item => item.publicId ? [item.publicId] : []) ?? []
-                                                return {
-                                                    userPublicId: selectedUserPublicId,
-                                                    roleIds: currentIds.includes(role.id)
-                                                        ? currentIds.filter(id => id !== role.id)
-                                                        : [...currentIds, role.id],
-                                                }
-                                            })}
+                                            checked={Boolean(role.publicId && assignedRolePublicIds.includes(role.publicId))}
+                                            onChange={() => {
+                                                if (!role.publicId) return
+                                                setRoleAssignmentDraft(current => {
+                                                    const currentIds = current?.userPublicId === selectedUserPublicId
+                                                        ? current.rolePublicIds
+                                                        : userRolesQuery.data?.filter(item => !item.builtIn).flatMap(item => item.publicId ? [item.publicId] : []) ?? []
+                                                    return {
+                                                        userPublicId: selectedUserPublicId,
+                                                        rolePublicIds: currentIds.includes(role.publicId)
+                                                            ? currentIds.filter(id => id !== role.publicId)
+                                                            : [...currentIds, role.publicId],
+                                                    }
+                                                })
+                                            }}
                                         />
                                         <span><strong>{role.name}</strong> <code>{role.code}</code><br /><span style={{ color: 'var(--muted)' }}>{role.bundleCodes.join(', ')}</span></span>
                                     </label>
