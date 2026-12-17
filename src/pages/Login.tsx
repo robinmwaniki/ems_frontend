@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/auth'
 import Button from '@/components/Button'
 import ThemeToggle from '@/components/ThemeToggle'
 import styles from './Login.module.css'
+import { STAFF_WORKSPACE_PERMISSIONS } from '@/constants/permissions'
 interface LoginLocationState { from?: { pathname?: string } }
 export default function LoginPage() {
     const navigate = useNavigate()
@@ -28,7 +29,7 @@ export default function LoginPage() {
             const me = await authApi.me()
             setAuth(accessToken, me)
             if (from && from !== '/login') navigate(from, { replace: true })
-            else if (me.role === 'ROLE_ADMIN' || me.role === 'ROLE_HR_MANAGER') navigate('/dashboard', { replace: true })
+            else if (me.role === 'ROLE_ADMIN' || me.role === 'ROLE_HR_MANAGER' || (me.permissions ?? []).some(permission => STAFF_WORKSPACE_PERMISSIONS.includes(permission))) navigate('/dashboard', { replace: true })
             else navigate('/employee/dashboard', { replace: true })
         } catch (err) {
             console.error('Login failed:', err)
