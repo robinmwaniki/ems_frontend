@@ -28,13 +28,31 @@ import MyAnnouncementsPage from '@/pages/employee/Announcements'
 import MyPerformancePage from '@/pages/employee/Performance'
 import ChangePasswordPage from '@/pages/employee/ChangePassword'
 
+const STAFF_ACCESS_PERMISSIONS = [
+    'employee.read',
+    'department.read',
+    'leave.read',
+    'attendance.read',
+    'payroll.read',
+    'announcement.read',
+    'notification.read',
+    'performance.read',
+    'reports.read',
+    'user.read',
+    'access.read',
+    'access.manage',
+    'settings.manage',
+    'audit.read',
+]
+
+
 export default function App() {
     return (
         <AuthSessionGate>
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
-                <Route element={<RequireAuth allowedRoles={['ROLE_ADMIN', 'ROLE_HR_MANAGER']}><StaffLayout /></RequireAuth>}>
-                    <Route path="/dashboard" element={<AdminDashboard />} />
+                <Route element={<RequireAuth allowedRoles={['ROLE_ADMIN', 'ROLE_HR_MANAGER']} allowedPermissions={STAFF_ACCESS_PERMISSIONS}><StaffLayout /></RequireAuth>}>
+                    <Route path="/dashboard" element={<RequirePermission permission="reports.read"><AdminDashboard /></RequirePermission>} />
                     <Route path="/employees" element={<RequirePermission permission="employee.read"><EmployeesPage /></RequirePermission>} />
                     <Route path="/departments" element={<RequirePermission permission="department.read"><DepartmentsPage /></RequirePermission>} />
                     <Route path="/leave" element={<RequirePermission permission="leave.read"><LeavePage /></RequirePermission>} />
@@ -44,9 +62,9 @@ export default function App() {
                     <Route path="/attendance" element={<RequirePermission permission="attendance.read"><AttendancePage /></RequirePermission>} />
                     <Route path="/performance" element={<RequirePermission permission="performance.read"><PerformancePage /></RequirePermission>} />
                     <Route path="/reports" element={<RequirePermission permission="reports.read"><ReportsPage /></RequirePermission>} />
-                    <Route path="/company-profile" element={<RequireAuth allowedRoles={['ROLE_ADMIN']}><RequirePermission permission="settings.manage"><CompanyProfilePage /></RequirePermission></RequireAuth>} />
+                    <Route path="/company-profile" element={<RequirePermission permission="settings.manage"><CompanyProfilePage /></RequirePermission>} />
                     <Route path="/users" element={<RequirePermission permission={['user.read', 'access.read', 'access.manage']}><UsersPage /></RequirePermission>} />
-                    <Route path="/system-logs" element={<RequireAuth allowedRoles={['ROLE_ADMIN']}><RequirePermission permission="audit.read"><SystemLogsPage /></RequirePermission></RequireAuth>} />
+                    <Route path="/system-logs" element={<RequirePermission permission="audit.read"><SystemLogsPage /></RequirePermission>} />
                 </Route>
                 <Route element={<RequireAuth allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN', 'ROLE_HR_MANAGER']}><EmployeeLayout /></RequireAuth>}>
                     <Route path="/employee/dashboard" element={<EmployeeDashboard />} />
