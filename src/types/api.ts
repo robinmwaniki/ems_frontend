@@ -36,4 +36,4 @@ export interface StatutoryRemittanceReport {
 
 export interface Permission { code:string; domain:string; action:string; description:string }
 export interface AccessBundle { id:number; publicId?:string; code:string; name:string; description:string|null; builtIn:boolean; permissionCodes:string[] }
-export interface AccessRole { id:number; publicId?:string; code:string; name:string; description:string|null; builtIn:boolean; bundleIds:number[]; bundleCodes:string[] }
+export interface AccessRole { id:number; publicId?:string; code:string; name:string; description:string|null; builtIn:boolean; bundleIds:number[]; bundlePublicIds?:string[]; bundleCodes:string[] }
