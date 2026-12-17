@@ -45,7 +45,7 @@ export default function App() {
                     <Route path="/performance" element={<RequirePermission permission="performance.read"><PerformancePage /></RequirePermission>} />
                     <Route path="/reports" element={<RequirePermission permission="reports.read"><ReportsPage /></RequirePermission>} />
                     <Route path="/company-profile" element={<RequireAuth allowedRoles={['ROLE_ADMIN']}><RequirePermission permission="settings.manage"><CompanyProfilePage /></RequirePermission></RequireAuth>} />
-                    <Route path="/users" element={<RequireAuth allowedRoles={['ROLE_ADMIN']}><RequirePermission permission="access.manage"><UsersPage /></RequirePermission></RequireAuth>} />
+                    <Route path="/users" element={<RequirePermission permission={['user.read', 'access.read', 'access.manage']}><UsersPage /></RequirePermission>} />
                     <Route path="/system-logs" element={<RequireAuth allowedRoles={['ROLE_ADMIN']}><RequirePermission permission="audit.read"><SystemLogsPage /></RequirePermission></RequireAuth>} />
                 </Route>
                 <Route element={<RequireAuth allowedRoles={['ROLE_EMPLOYEE', 'ROLE_ADMIN', 'ROLE_HR_MANAGER']}><EmployeeLayout /></RequireAuth>}>

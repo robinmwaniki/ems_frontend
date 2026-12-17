@@ -25,6 +25,19 @@ function renderGuard(role: 'ROLE_ADMIN' | 'ROLE_HR_MANAGER' | 'ROLE_EMPLOYEE', p
 describe('RequirePermission', () => {
     beforeEach(() => useAuthStore.setState({ token: null, user: null }))
 
+    it('renders protected content when any permission in the allowed set is present', () => {
+        useAuthStore.setState({ token: 'test-token', user: makeUser('ROLE_HR_MANAGER', { permissions: ['access.read'] }) })
+        render(
+            <MemoryRouter initialEntries={['/protected']}>
+                <Routes>
+                    <Route path="/protected" element={<RequirePermission permission={['user.read', 'access.read', 'access.manage']}><p>Access content</p></RequirePermission>} />
+                    <Route path="/dashboard" element={<p>Staff dashboard</p>} />
+                </Routes>
+            </MemoryRouter>,
+        )
+        expect(screen.getByText('Access content')).toBeInTheDocument()
+    })
+
     it('renders protected content when the permission is present', () => {
         renderGuard('ROLE_HR_MANAGER', ['payroll.read'])
         expect(screen.getByText('Payroll content')).toBeInTheDocument()

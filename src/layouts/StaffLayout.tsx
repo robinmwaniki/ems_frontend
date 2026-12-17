@@ -5,7 +5,7 @@ import ThemeToggle from '@/components/ThemeToggle'
 import NavIcon, { type NavIconName } from '@/components/NavIcon'
 import styles from './Layout.module.css'
 
-type NavItem = { to: string; icon: NavIconName; label: string; permission?: string }
+type NavItem = { to: string; icon: NavIconName; label: string; permission?: string | string[] }
 const sections: { title: string; items: NavItem[] }[] = [
   { title: 'Workspace', items: [{ to: '/dashboard', icon: 'dashboard', label: 'Dashboard' }] },
   { title: 'People', items: [{ to: '/employees', icon: 'users', label: 'Employees', permission: 'employee.read' }, { to: '/departments', icon: 'building', label: 'Departments', permission: 'department.read' }] },
@@ -15,7 +15,7 @@ const sections: { title: string; items: NavItem[] }[] = [
 ]
 const adminItems: NavItem[] = [
   { to: '/company-profile', icon: 'building', label: 'Company Profile', permission: 'settings.manage' },
-  { to: '/users', icon: 'shield', label: 'Users & Access', permission: 'access.manage' },
+  { to: '/users', icon: 'shield', label: 'Users & Access', permission: ['user.read', 'access.read', 'access.manage'] },
   { to: '/system-logs', icon: 'file', label: 'System Logs', permission: 'audit.read' },
 ]
 
@@ -28,9 +28,13 @@ export default function StaffLayout() {
   const close = () => setMenuOpen(false)
   const visibleSections = sections.map(section => ({
     ...section,
-    items: section.items.filter(item => !item.permission || hasPermission(item.permission)),
+    items: section.items.filter(item => !item.permission || (Array.isArray(item.permission)
+      ? item.permission.some(permission => hasPermission(permission))
+      : hasPermission(item.permission))),
   })).filter(section => section.items.length > 0)
-  const visibleAdminItems = adminItems.filter(item => item.permission && hasPermission(item.permission))
+  const visibleAdminItems = adminItems.filter(item => item.permission && (Array.isArray(item.permission)
+    ? item.permission.some(permission => hasPermission(permission))
+    : hasPermission(item.permission)))
 
   return (
     <div className={styles.shell}>

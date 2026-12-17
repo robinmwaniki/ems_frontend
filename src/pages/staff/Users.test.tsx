@@ -75,6 +75,7 @@ describe('UsersPage permission-aware actions', () => {
         expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
         expect(screen.queryByRole('button', { name: 'Disable' })).toBeNull()
         expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+        expect(screen.queryByRole('tab', { name: 'Roles & bundles' })).toBeNull()
     })
 
     it('does not request user records when user.read is absent', () => {
@@ -84,6 +85,18 @@ describe('UsersPage permission-aware actions', () => {
         const userQuery = mocks.query.mock.calls.find(([options]) => options.queryKey[0] === 'users')
         expect(userQuery?.[0].enabled).toBe(false)
         expect(screen.queryByRole('tab', { name: 'User accounts' })).toBeNull()
+        expect(screen.getByText('Access management panel')).toBeTruthy()
+        expect(screen.getByRole('tab', { name: 'Roles & bundles' })).toBeTruthy()
+    })
+
+    it('shows access administration to access.read users without loading the user directory', () => {
+        mocks.permissions = ['access.read']
+        render(<UsersPage />)
+
+        const userQuery = mocks.query.mock.calls.find(([options]) => options.queryKey[0] === 'users')
+        expect(userQuery?.[0].enabled).toBe(false)
+        expect(screen.queryByRole('tab', { name: 'User accounts' })).toBeNull()
+        expect(screen.getByRole('tab', { name: 'Roles & bundles' })).toBeTruthy()
         expect(screen.getByText('Access management panel')).toBeTruthy()
     })
 })
