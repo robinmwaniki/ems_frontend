@@ -65,6 +65,7 @@ client.interceptors.response.use(
 
         const requestUrl = error.config?.url ?? ''
         const isLoginRequest = /\/api\/auth\/login(?:\?|$)/.test(requestUrl)
+        const isMeRequest = /\/api\/auth\/me(?:\?|$)/.test(requestUrl)
 
         if (status === 401 && !isLoginRequest) {
             // Clear both persisted and in-memory credentials. RequireAuth
