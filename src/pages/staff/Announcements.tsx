@@ -36,7 +36,7 @@ export default function AnnouncementsPage() {
     const canManageAnnouncements = useAuthStore(state => state.hasPermission('announcement.manage'))
     const [page, setPage] = useState(0)
     const [showForm, setShowForm] = useState(false)
-    const [editingId, setEditingId] = useState<number | null>(null)
+    const [editingId, setEditingId] = useState<string | null>(null)
     const [form, setForm] = useState<AnnouncementForm>(emptyForm)
 
     const { data, isLoading, isError } = useQuery({
@@ -45,7 +45,7 @@ export default function AnnouncementsPage() {
     })
 
     const saveMutation = useMutation({
-        mutationFn: (values: AnnouncementForm & { id: number | null }) => {
+        mutationFn: (values: AnnouncementForm & { id: string | null }) => {
             const payload = {
                 title: values.title.trim(),
                 message: values.message.trim(),
@@ -82,7 +82,8 @@ export default function AnnouncementsPage() {
     }
 
     const startEdit = (announcement: NonNullable<typeof data>['content'][number]) => {
-        setEditingId(announcement.id)
+        if (!announcement.publicId) return
+        setEditingId(announcement.publicId)
         setForm({
             title: announcement.title,
             message: announcement.message,
@@ -150,20 +151,20 @@ export default function AnnouncementsPage() {
                 ) : (
                     <Table head={['Title', 'Publish Date', 'Expiry Date', 'Actions']} empty="No announcements.">
                         {data?.content.map((announcement) => (
-                            <tr key={announcement.id}>
+                            <tr key={announcement.publicId ?? announcement.id}>
                                 <Td><span style={{ fontWeight: 600 }}>{announcement.title}</span></Td>
                                 <Td>{announcement.publishDate}</Td>
                                 <Td>{announcement.expiryDate}</Td>
                                 <Td>
                                     <div style={{ display: 'flex', gap: '.4rem' }}>
-                                        {canManageAnnouncements && <Button variant="ghost" size="sm" onClick={() => startEdit(announcement)}>Edit</Button>}
+                                        {canManageAnnouncements && <Button variant="ghost" size="sm" onClick={() => startEdit(announcement)} disabled={!announcement.publicId}>Edit</Button>}
                                         {canManageAnnouncements && <Button
                                             variant="danger"
                                             size="sm"
-                                            disabled={deleteMutation.isPending}
+                                            disabled={deleteMutation.isPending || !announcement.publicId}
                                             onClick={() => {
                                                 if (window.confirm('Delete this announcement?')) {
-                                                    deleteMutation.mutate(announcement.id)
+                                                    if (announcement.publicId) deleteMutation.mutate(announcement.publicId)
                                                 }
                                             }}
                                         >

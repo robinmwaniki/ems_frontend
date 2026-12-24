@@ -36,7 +36,7 @@ export default function MyPayrollPage() {
                         empty="No payroll records."
                     >
                         {data?.content.map((p) => (
-                            <tr key={p.id}>
+                            <tr key={p.publicId ?? p.id}>
                                 <Td>
                                     <span style={{ fontWeight: 600 }}>{p.payrollMonth}</span>
                                 </Td>
@@ -50,7 +50,7 @@ export default function MyPayrollPage() {
                                     <Button
                                         size="sm"
                                         variant="ghost"
-                                        onClick={() => { void meApi.downloadPayslip(p.id) }}
+                                        onClick={() => { void meApi.downloadPayslip(p.publicId ?? '') }} disabled={!p.publicId}
                                     >
                                         PDF
                                     </Button>

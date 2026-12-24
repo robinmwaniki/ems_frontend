@@ -69,7 +69,7 @@ export default function StaffNotificationsPage() {
                 ) : (
                     data.map((notification) => (
                         <article
-                            key={notification.id}
+                            key={notification.publicId ?? notification.id}
                             style={{
                                 display: 'flex',
                                 justifyContent: 'space-between',
@@ -114,8 +114,8 @@ export default function StaffNotificationsPage() {
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => markReadMutation.mutate(notification.id)}
-                                    disabled={markReadMutation.isPending}
+                                    onClick={() => markReadMutation.mutate(notification.publicId ?? '')}
+                                    disabled={markReadMutation.isPending || !notification.publicId}
                                 >
                                     Mark Read
                                 </Button>

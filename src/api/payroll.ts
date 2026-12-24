@@ -31,7 +31,6 @@ export const payrollApi = {
 
     delete: (publicId: string) => client.delete(`/api/payroll/public/${publicId}`),
 
-    // Payslip download remains numeric until the backend exposes a public UUID route.
-    downloadPayslip: (id: number) =>
-        downloadPdf(`/api/payslips/${id}`, `Payslip-${id}.pdf`),
+    downloadPayslip: (publicId: string) =>
+        downloadPdf(`/api/payslips/public/${publicId}`, `Payslip-${publicId}.pdf`),
 }
