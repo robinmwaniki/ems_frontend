@@ -63,7 +63,7 @@ export default function MyNotificationsPage() {
                 ) : (
                     data.map((n) => (
                         <div
-                            key={n.id}
+                            key={n.publicId ?? n.id}
                             style={{
                                 display: 'flex',
                                 justifyContent: 'space-between',
@@ -116,8 +116,8 @@ export default function MyNotificationsPage() {
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => markReadMutation.mutate(n.id)}
-                                    disabled={markReadMutation.isPending}
+                                    onClick={() => markReadMutation.mutate(n.publicId ?? '')}
+                                    disabled={markReadMutation.isPending || !n.publicId}
                                 >
                                     Mark Read
                                 </Button>
