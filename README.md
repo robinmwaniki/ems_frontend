@@ -119,12 +119,14 @@ Vite prints the local URL, normally http://localhost:5173.
 | Route | Allowed roles |
 | --- | --- |
 | /login | Public |
-| /dashboard, /employees, /departments | Admin, HR manager |
-| /leave, /payroll, /announcements, /users | Admin, HR manager |
+| /dashboard, /employees, /departments | Admin, HR manager (permission-gated) |
+| /leave, /payroll, /announcements, /notifications, /users | Admin, HR manager (permission-gated) |
+| /attendance, /performance, /reports, /company-profile, /system-logs | Admin, HR manager (permission-gated) |
 | /employee/dashboard | Employee, admin, HR manager |
-| /employee/profile, /employee/leave | Employee, admin, HR manager |
-| /employee/attendance, /employee/payroll | Employee, admin, HR manager |
-| /employee/notifications, /employee/change-password | Employee, admin, HR manager |
+| /employee/profile, /employee/leave | Employee, admin, HR manager (permission-gated) |
+| /employee/attendance, /employee/payroll | Employee, admin, HR manager (permission-gated) |
+| /employee/notifications, /employee/announcements, /employee/performance | Employee, admin, HR manager (permission-gated) |
+| /employee/change-password | Employee, admin, HR manager |
 
 Frontend route guards improve navigation and user experience; the backend must independently authorize every protected operation.
 
