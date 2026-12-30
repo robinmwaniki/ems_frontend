@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeUser } from '@/test/fixtures'
 import { useAuthStore } from '@/store/auth'
 import StaffLayout from './StaffLayout'
