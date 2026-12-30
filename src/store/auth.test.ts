@@ -54,6 +54,27 @@ describe('auth store', () => {
         expect(state.isStaff()).toBe(false)
     })
 
+    it('checks effective permissions without granting access when the field is absent', () => {
+        useAuthStore.getState().setAuth('t', makeUser('ROLE_HR_MANAGER', {
+            permissions: ['employee.read', 'leave.approve'],
+        }))
+        const state = useAuthStore.getState()
+
+        expect(state.hasPermission('employee.read')).toBe(true)
+        expect(state.hasPermission('payroll.manage')).toBe(false)
+        expect(state.hasAnyPermission(['payroll.manage', 'leave.approve'])).toBe(true)
+        expect(state.hasAllPermissions(['employee.read', 'leave.approve'])).toBe(true)
+        expect(state.hasAllPermissions(['employee.read', 'payroll.manage'])).toBe(false)
+    })
+
+    it('fails closed when no effective permissions are available', () => {
+        useAuthStore.getState().setAuth('t', makeUser('ROLE_ADMIN'))
+        const state = useAuthStore.getState()
+
+        expect(state.hasPermission('employee.read')).toBe(false)
+        expect(state.hasAnyPermission(['employee.read'])).toBe(false)
+    })
+
     it('treats a signed-out visitor as having no role', () => {
         const state = useAuthStore.getState()
 

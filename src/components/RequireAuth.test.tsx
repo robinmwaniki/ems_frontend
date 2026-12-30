@@ -8,7 +8,7 @@ import RequireAuth from './RequireAuth'
 
 // Renders a protected page inside a router that also has the pages a
 // visitor can be redirected to.
-function renderProtected(allowedRoles: Role[], startAt = '/secret') {
+function renderProtected(allowedRoles: Role[], startAt = '/secret', allowedPermissions: string[] = []) {
     return render(
         <MemoryRouter initialEntries={[startAt]}>
             <Routes>
@@ -21,7 +21,7 @@ function renderProtected(allowedRoles: Role[], startAt = '/secret') {
                 <Route
                     path="/secret"
                     element={
-                        <RequireAuth allowedRoles={allowedRoles}>
+                        <RequireAuth allowedRoles={allowedRoles} allowedPermissions={allowedPermissions}>
                             <p>Protected content</p>
                         </RequireAuth>
                     }
@@ -63,6 +63,30 @@ describe('RequireAuth', () => {
         expect(screen.getByText('Protected content')).toBeInTheDocument()
     })
 
+
+    it('allows an employee-backed custom role into staff pages when it has a staff permission', () => {
+        useAuthStore.setState({
+            token: 'abc',
+            user: makeUser('ROLE_EMPLOYEE', { permissions: ['employee.read'] }),
+        })
+
+        renderProtected(['ROLE_ADMIN', 'ROLE_HR_MANAGER'], '/secret', ['employee.read', 'reports.read'])
+
+        expect(screen.getByText('Protected content')).toBeInTheDocument()
+    })
+
+    it('does not treat employee self-service permissions as staff access', () => {
+        useAuthStore.setState({
+            token: 'abc',
+            user: makeUser('ROLE_EMPLOYEE', { permissions: ['employee.self.read'] }),
+        })
+
+        renderProtected(['ROLE_ADMIN', 'ROLE_HR_MANAGER'], '/secret', ['employee.read', 'reports.read'])
+
+        expect(screen.getByText('Employee dashboard')).toBeInTheDocument()
+        expect(screen.queryByText('Protected content')).not.toBeInTheDocument()
+    })
+
     it('sends an employee away from a staff-only page', () => {
         useAuthStore.setState({
             token: 'abc',
@@ -72,6 +96,18 @@ describe('RequireAuth', () => {
         renderProtected(['ROLE_ADMIN', 'ROLE_HR_MANAGER'])
 
         expect(screen.getByText('Employee dashboard')).toBeInTheDocument()
+        expect(screen.queryByText('Protected content')).not.toBeInTheDocument()
+    })
+
+    it('sends HR managers away from administrator-only pages', () => {
+        useAuthStore.setState({
+            token: 'abc',
+            user: makeUser('ROLE_HR_MANAGER'),
+        })
+
+        renderProtected(['ROLE_ADMIN'])
+
+        expect(screen.getByText('Staff dashboard')).toBeInTheDocument()
         expect(screen.queryByText('Protected content')).not.toBeInTheDocument()
     })
 

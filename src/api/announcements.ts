@@ -10,10 +10,10 @@ export const announcementsApi = {
     create: (data: Partial<Announcement>) =>
         client.post<Announcement>('/api/announcements', data).then((r) => r.data),
 
-    update: (id: number, data: Partial<Announcement>) =>
+    update: (publicId: string, data: Partial<Announcement>) =>
         client
-            .put<Announcement>(`/api/announcements/${id}`, data)
+            .put<Announcement>(`/api/announcements/public/${publicId}`, data)
             .then((r) => r.data),
 
-    delete: (id: number) => client.delete(`/api/announcements/${id}`),
+    delete: (publicId: string) => client.delete(`/api/announcements/public/${publicId}`),
 }

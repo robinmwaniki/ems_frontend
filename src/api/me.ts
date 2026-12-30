@@ -1,4 +1,5 @@
 import { client } from './client'
+import { downloadPdf } from './download'
 import type {
     Attendance,
     Employee,
@@ -24,8 +25,8 @@ export const meApi = {
         })
     },
 
-    photoUrl: () =>
-        `${import.meta.env.VITE_API_URL ?? ''}/api/me/photo`,
+    photoPath: (version?: string | null) =>
+        `/api/me/photo${version ? `?v=${encodeURIComponent(version)}` : ''}`,
 
     leave: (page = 0, size = 10) =>
         client
@@ -39,8 +40,8 @@ export const meApi = {
         reason: string
     }) => client.post<Leave>('/api/me/leave', data).then((r) => r.data),
 
-    cancelLeave: (id: number) =>
-        client.post<Leave>(`/api/me/leave/${id}/cancel`).then((r) => r.data),
+    cancelLeave: (publicId: string) =>
+        client.post<Leave>(`/api/me/leave/public/${publicId}/cancel`).then((r) => r.data),
 
     attendance: (page = 0, size = 20) =>
         client
@@ -58,14 +59,17 @@ export const meApi = {
             .get<Page<Payroll>>('/api/me/payroll', { params: { page, size } })
             .then((r) => r.data),
 
+    downloadPayslip: (publicId: string) =>
+        downloadPdf(`/api/me/payroll/public/${publicId}/payslip`, `Payslip-${publicId}.pdf`),
+
     notifications: () =>
         client.get<Notification[]>('/api/me/notifications').then((r) => r.data),
 
     unreadCount: () =>
         client.get<number>('/api/me/notifications/unread-count').then((r) => r.data),
 
-    markRead: (id: number) =>
-        client.post(`/api/me/notifications/${id}/read`),
+    markRead: (publicId: string) =>
+        client.post(`/api/me/notifications/public/${publicId}/read`),
 
     markAllRead: () => client.post('/api/me/notifications/read-all'),
 }

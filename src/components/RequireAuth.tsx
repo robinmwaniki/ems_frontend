@@ -7,14 +7,17 @@ import type { Role } from '@/types/api'
 interface Props {
     children: ReactNode
     allowedRoles: Role[]
+    allowedPermissions?: string[]
 }
 
 export default function RequireAuth({
                                         children,
                                         allowedRoles,
+                                        allowedPermissions = [],
                                     }: Props) {
     const token = useAuthStore((state) => state.token)
     const user = useAuthStore((state) => state.user)
+    const hasAnyPermission = useAuthStore((state) => state.hasAnyPermission)
     const location = useLocation()
 
     if (!token) {
@@ -42,7 +45,10 @@ export default function RequireAuth({
         )
     }
 
-    if (!allowedRoles.includes(user.role)) {
+    const hasAllowedRole = allowedRoles.includes(user.role)
+    const hasAllowedPermission = hasAnyPermission(allowedPermissions)
+
+    if (!hasAllowedRole && !hasAllowedPermission) {
         const redirect =
             user.role === 'ROLE_EMPLOYEE'
                 ? '/employee/dashboard'

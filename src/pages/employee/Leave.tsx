@@ -155,7 +155,7 @@ export default function MyLeavePage() {
                         empty="No leave requests."
                     >
                         {data?.content.map((l) => (
-                            <tr key={l.id}>
+                            <tr key={l.publicId ?? l.id}>
                                 <Td>
                                     <span style={{ fontWeight: 600 }}>{l.leaveType}</span>
                                 </Td>
@@ -170,9 +170,10 @@ export default function MyLeavePage() {
                                         <Button
                                             variant="danger"
                                             size="sm"
+                                            disabled={!l.publicId || cancelMutation.isPending}
                                             onClick={() => {
                                                 if (confirm('Cancel this request?')) {
-                                                    cancelMutation.mutate(l.id)
+                                                    cancelMutation.mutate(l.publicId ?? '')
                                                 }
                                             }}
                                         >
