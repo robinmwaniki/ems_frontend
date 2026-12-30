@@ -23,7 +23,7 @@ export default function RequirePermission({ permission, children }: Props) {
     if (allowed) return <>{children}</>
 
     return <Navigate
-        to={user.role === 'ROLE_EMPLOYEE' ? '/employee/dashboard' : '/dashboard'}
+        to={user.role === 'ROLE_EMPLOYEE' ? '/employee/dashboard' : '/access-denied'}
         replace
     />
 }
