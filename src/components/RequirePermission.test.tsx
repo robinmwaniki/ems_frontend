@@ -50,6 +50,25 @@ describe('RequirePermission', () => {
         expect(screen.queryByText('Payroll content')).not.toBeInTheDocument()
     })
 
+    it('does not loop when a staff user lacks the dashboard permission', () => {
+        useAuthStore.setState({
+            token: 'test-token',
+            user: makeUser('ROLE_HR_MANAGER', { permissions: ['employee.read'] }),
+        })
+
+        render(
+            <MemoryRouter initialEntries={['/dashboard']}>
+                <Routes>
+                    <Route path="/dashboard" element={<RequirePermission permission="reports.read"><p>Staff dashboard</p></RequirePermission>} />
+                    <Route path="/access-denied" element={<p>Access denied page</p>} />
+                </Routes>
+            </MemoryRouter>,
+        )
+
+        expect(screen.getByText('Access denied page')).toBeInTheDocument()
+        expect(screen.queryByText('Staff dashboard')).not.toBeInTheDocument()
+    })
+
     it('redirects employees without the permission to their dashboard', () => {
         renderGuard('ROLE_EMPLOYEE', [])
         expect(screen.getByText('Employee dashboard')).toBeInTheDocument()
