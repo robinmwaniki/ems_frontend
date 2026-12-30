@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AuthSessionGate from '@/components/AuthSessionGate'
 import LoginPage from '@/pages/Login'
+import AccessDeniedPage from '@/pages/AccessDenied'
 import StaffLayout from '@/layouts/StaffLayout'
 import EmployeeLayout from '@/layouts/EmployeeLayout'
 import RequireAuth from '@/components/RequireAuth'
@@ -34,6 +35,7 @@ export default function App() {
         <AuthSessionGate>
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/access-denied" element={<AccessDeniedPage />} />
                 <Route element={<RequireAuth allowedRoles={['ROLE_ADMIN', 'ROLE_HR_MANAGER']} allowedPermissions={STAFF_WORKSPACE_PERMISSIONS}><StaffLayout /></RequireAuth>}>
                     <Route path="/dashboard" element={<RequirePermission permission="reports.read"><AdminDashboard /></RequirePermission>} />
                     <Route path="/employees" element={<RequirePermission permission="employee.read"><EmployeesPage /></RequirePermission>} />
